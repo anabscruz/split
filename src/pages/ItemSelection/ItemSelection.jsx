@@ -4,6 +4,7 @@ import closeIcon from '@/assets/icons/close.svg'
 import ProgressBar from '@/components/ui/ProgressBar'
 import { getBill, getEventPeople } from '@/services/api'
 import { formatCurrency } from '@/utils/formatCurrency'
+import { getMyShare } from '@/utils/splitPrice'
 import ItemCanvas from './ItemCanvas'
 import ItemDetailSheet from './ItemDetailSheet'
 import styles from './ItemSelection.module.css'
@@ -64,9 +65,10 @@ export default function ItemSelection() {
     return <div className={styles.page} aria-busy="true" />
   }
 
+  // cada item adicionado entra com a sua parte: valor ÷ (você + pessoas na divisão)
   const selectedTotal = bill.items
     .filter((item) => selectedIds.has(item.id))
-    .reduce((sum, item) => sum + item.price, 0)
+    .reduce((sum, item) => sum + getMyShare(item.price, sharesByItem[item.id]?.length), 0)
   const myTotal = bill.myPartialTotal + selectedTotal
   const focusedItem = bill.items.find((item) => item.id === focusedId)
 
