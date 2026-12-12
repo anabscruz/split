@@ -22,12 +22,15 @@
 
 /* ---------- Formas decorativas (posições do Figma) ---------- */
 .shape {
+  composes: float from '../../styles/motion.module.css';
   position: absolute;
   pointer-events: none;
   user-select: none;
 }
 
 .circle {
+  --float-duration: 9s;
+  --float-delay: -2s;
   top: -134px;
   left: -242px;
   width: 378px;
@@ -35,6 +38,8 @@
 }
 
 .blob {
+  --float-duration: 11s;
+  --float-delay: -6s;
   top: -47.8px;
   left: 249.2px;
   width: 249.7px;
@@ -42,6 +47,8 @@
 }
 
 .drop {
+  --float-duration: 8s;
+  --float-delay: -4s;
   bottom: 5px;
   left: -136px;
   width: 276px;
@@ -49,6 +56,8 @@
 }
 
 .pill {
+  --float-duration: 12s;
+  --float-delay: -1s;
   bottom: -415px;
   left: 261px;
   width: 415px;

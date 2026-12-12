@@ -1,0 +1,31 @@
+/*
+ * Movimentos compartilhados entre telas.
+ * Uso em outro CSS Module: `composes: float from '../../styles/motion.module.css';`
+ * e ajuste o ritmo com as variáveis --float-duration e --float-delay.
+ */
+
+/* Flutuação leve e contínua, como objetos sem gravidade. */
+.float {
+  animation: drift var(--float-duration, 8s) ease-in-out var(--float-delay, 0s) infinite alternate;
+}
+
+@keyframes drift {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate(5px, -7px) rotate(1.5deg);
+  }
+  66% {
+    transform: translate(-4px, 4px) rotate(-1deg);
+  }
+  100% {
+    transform: translate(3px, 8px) rotate(1deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float {
+    animation: none;
+  }
+}
