@@ -1,0 +1,76 @@
+.page {
+  min-height: 100dvh;
+  background: #000;
+}
+
+/* Tela mobile desenhada num frame de 402 × 874 px. */
+.screen {
+  position: relative;
+  width: 100%;
+  max-width: 402px;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 200;
+}
+
+.header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 24px 0;
+  height: 121px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.28);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 287px;
+  /* alinha o título ao topo do header como no Figma */
+  align-self: flex-start;
+}
+
+.title {
+  font-size: 36px;
+  font-weight: 200;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.closeButton {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  align-self: flex-start;
+  margin-top: 6px;
+}
+
+.closeButton img {
+  width: 40px;
+  height: 40px;
+}
+
+.summary {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 71px;
+  padding: 0 24px;
+  font-size: 20px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.28);
+}

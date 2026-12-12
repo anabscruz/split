@@ -1,0 +1,15 @@
+.track {
+  height: 7px;
+  padding: 1px;
+  border: 1px solid #666560;
+  border-radius: 50px;
+  background: #000;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: #fff;
+  border-radius: 50px 0 0 50px;
+  transition: width 0.3s ease;
+}

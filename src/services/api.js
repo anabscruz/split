@@ -1,0 +1,17 @@
+import { bill } from '@/mocks/bill'
+import items from '@/mocks/items.json'
+import { users } from '@/mocks/users'
+
+// Simula a latência de uma API real, para prototipar estados de carregamento.
+const delay = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// Quando houver backend, troque a implementação destas funções por chamadas reais (fetch).
+export async function getUsers() {
+  await delay()
+  return structuredClone(users)
+}
+
+export async function getBill() {
+  await delay()
+  return structuredClone({ ...bill, items })
+}
