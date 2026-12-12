@@ -1,0 +1,60 @@
+.header {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+  padding: 28px 29px 24px 24px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 200;
+  line-height: normal;
+  color: #fff;
+}
+
+.title {
+  font-size: inherit;
+  font-weight: inherit;
+  white-space: nowrap;
+}
+
+.amountButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+
+button.amountButton {
+  cursor: pointer;
+}
+
+.amountButton img {
+  transition: transform 0.2s ease;
+}
+
+button.amountButton:hover img {
+  transform: translateX(3px);
+}
+
+/* linha de baixo do header: o trecho branco é o progresso da divisão */
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgb(255 255 255 / 0.28);
+}
+
+.progressFill {
+  height: 100%;
+  background: #fff;
+  transition: width 0.3s ease;
+}

@@ -1,0 +1,62 @@
+.root {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+.visual {
+  display: inline-flex;
+  line-height: 1.2;
+}
+
+.char {
+  white-space: pre;
+}
+
+/* janela do tamanho de um dígito; a roleta inteira (0–9) corre por trás dela */
+.digit {
+  display: inline-block;
+  height: 1.2em;
+  overflow: hidden;
+  animation: digit-in 0.4s ease both;
+}
+
+.reel {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--digit) * -10%));
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reel > span {
+  height: 1.2em;
+}
+
+/* uma casa nova (ex.: de R$ 9 para R$ 19) entra crescendo */
+@keyframes digit-in {
+  from {
+    opacity: 0;
+    max-width: 0;
+  }
+  to {
+    opacity: 1;
+    max-width: 1ch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel,
+  .digit {
+    transition: none;
+    animation: none;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

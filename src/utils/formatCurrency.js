@@ -1,11 +1,20 @@
-const formatter = new Intl.NumberFormat('pt-BR', {
+const whole = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
-  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+})
+const withCents = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL',
+  minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 })
 
-/** Formata um número como Real, sem centavos quando o valor é inteiro (ex.: "R$ 40"). */
+/**
+ * Formata um número como Real: sem centavos quando o valor é inteiro ("R$ 40")
+ * e com os dois dígitos quando não é ("R$ 22,60").
+ */
 export function formatCurrency(value) {
-  return formatter.format(value)
+  const rounded = Math.round(value * 100) / 100
+  return Number.isInteger(rounded) ? whole.format(rounded) : withCents.format(rounded)
 }

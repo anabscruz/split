@@ -1,6 +1,11 @@
 import { RouterProvider } from 'react-router'
+import { SplitSelectionProvider } from '@/state/SplitSelection'
 import { router } from './router'
 
 export default function App() {
-  return <RouterProvider router={router} />
+  return (
+    <SplitSelectionProvider>
+      <RouterProvider router={router} />
+    </SplitSelectionProvider>
+  )
 }

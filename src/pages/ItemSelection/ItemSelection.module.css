@@ -19,62 +19,63 @@
   font-weight: 200;
 }
 
-.header {
-  flex-shrink: 0;
+/* Header acima do mural (o mural passa por baixo dele ao arrastar) */
+.screen > header {
+  z-index: 2;
+  background: #000;
+}
+
+.nav {
+  position: absolute;
+  left: 18px;
+  right: 29px;
+  bottom: 24px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none; /* só os botões recebem toque; o resto continua arrastando o mural */
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.nav[data-hidden='true'] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.nav button {
+  pointer-events: auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 28px 24px 0;
-  height: 121px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.28);
-}
-
-.heading {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 287px;
-  /* alinha o título ao topo do header como no Figma */
-  align-self: flex-start;
-}
-
-.title {
-  font-size: 32px;
-  font-weight: 200;
-  line-height: normal;
-  white-space: nowrap;
-}
-
-.progress {
-  width: 251px;
-}
-
-.closeButton {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: none;
+  justify-content: center;
+  height: 42px;
+  border-radius: 50px;
   cursor: pointer;
-  align-self: flex-start;
-  margin-top: 6px;
+  transition: transform 0.15s ease;
 }
 
-.closeButton img {
-  width: 40px;
-  height: 40px;
+.nav button:active {
+  transform: scale(0.96);
 }
 
-.summary {
-  flex-shrink: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 71px;
-  padding: 0 24px;
+.backButton {
+  width: 60px;
+  padding: 0;
+  border: 1px solid #fff;
+  background: #000;
+}
+
+.payButton {
+  gap: 16px;
+  width: 127px;
+  padding: 6px 17px;
+  justify-content: flex-end;
+  border: none;
+  background: #7dff9b;
+  color: #000;
+  font: inherit;
   font-size: 20px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.28);
+  font-weight: 400;
 }
