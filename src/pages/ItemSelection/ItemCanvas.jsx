@@ -9,7 +9,7 @@ import styles from './ItemCanvas.module.css'
  * Espaço arrastável em qualquer direção com os itens consumidos espalhados.
  * Tocar num item coloca ele em foco: ele vai para o centro e os demais se afastam.
  */
-export default function ItemCanvas({ items, selectedIds, focusedId, onFocus }) {
+export default function ItemCanvas({ items, selectedIds, focusedId, onFocus, isSheetExpanded }) {
   const worldSize = getWorldSize(items.length)
   const isFocusing = focusedId !== null
   const { viewportRef, contentRef, wasDraggedRef, freeze } = useInertialPan(worldSize, {
@@ -22,7 +22,9 @@ export default function ItemCanvas({ items, selectedIds, focusedId, onFocus }) {
     items.map((item, index) => [item.id, getItemPosition(index)]),
   )
   const transforms =
-    isFocusing && snapshot ? getFocusTransforms(focusedId, snapshot, positions) : null
+    isFocusing && snapshot
+      ? getFocusTransforms(focusedId, snapshot, positions, isSheetExpanded)
+      : null
 
   function handleItemClick(event, id) {
     // o navegador pode disparar um clique ao final de um arrasto: ignora

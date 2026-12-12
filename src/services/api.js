@@ -1,6 +1,6 @@
 import { bill } from '@/mocks/bill'
 import items from '@/mocks/items.json'
-import { users } from '@/mocks/users'
+import { CURRENT_USER_ID, users } from '@/mocks/users'
 
 // Simula a latência de uma API real, para prototipar estados de carregamento.
 const delay = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -14,4 +14,14 @@ export async function getUsers() {
 export async function getBill() {
   await delay()
   return structuredClone({ ...bill, items })
+}
+
+/** Pessoas do evento, separando quem está usando o app das demais. */
+export async function getEventPeople() {
+  await delay()
+  const all = structuredClone(users)
+  return {
+    currentUser: all.find((user) => user.id === CURRENT_USER_ID),
+    others: all.filter((user) => user.id !== CURRENT_USER_ID),
+  }
 }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import closeIcon from '@/assets/icons/close.svg'
 import ProgressBar from '@/components/ui/ProgressBar'
-import { getBill } from '@/services/api'
+import { getBill, getEventPeople } from '@/services/api'
 import { formatCurrency } from '@/utils/formatCurrency'
 import ItemCanvas from './ItemCanvas'
 import ItemDetailSheet from './ItemDetailSheet'
@@ -11,20 +11,34 @@ import styles from './ItemSelection.module.css'
 export default function ItemSelection() {
   const navigate = useNavigate()
   const [bill, setBill] = useState(null)
+  const [people, setPeople] = useState(null)
   const [selectedIds, setSelectedIds] = useState(() => new Set())
   const [focusedId, setFocusedId] = useState(null)
+  const [isPeopleOpen, setIsPeopleOpen] = useState(false)
+  // com quem cada item é dividido: { [itemId]: [personId, ...] }, na ordem em que foram adicionadas
+  const [sharesByItem, setSharesByItem] = useState({})
 
   useEffect(() => {
     let ignore = false
-    getBill().then((data) => {
-      if (!ignore) setBill(data)
+    Promise.all([getBill(), getEventPeople()]).then(([billData, peopleData]) => {
+      if (ignore) return
+      setBill(billData)
+      setPeople(peopleData)
     })
     return () => {
       ignore = true
     }
   }, [])
 
-  const closeFocus = useCallback(() => setFocusedId(null), [])
+  const openFocus = useCallback((id) => {
+    setIsPeopleOpen(false)
+    setFocusedId(id)
+  }, [])
+
+  const closeFocus = useCallback(() => {
+    setIsPeopleOpen(false)
+    setFocusedId(null)
+  }, [])
 
   function toggleFocusedItem() {
     setSelectedIds((prev) => {
@@ -36,7 +50,17 @@ export default function ItemSelection() {
     closeFocus()
   }
 
-  if (!bill) {
+  function toggleSharePerson(personId) {
+    setSharesByItem((prev) => {
+      const current = prev[focusedId] ?? []
+      const next = current.includes(personId)
+        ? current.filter((id) => id !== personId)
+        : [...current, personId]
+      return { ...prev, [focusedId]: next }
+    })
+  }
+
+  if (!bill || !people) {
     return <div className={styles.page} aria-busy="true" />
   }
 
@@ -77,7 +101,8 @@ export default function ItemSelection() {
           items={bill.items}
           selectedIds={selectedIds}
           focusedId={focusedId}
-          onFocus={setFocusedId}
+          onFocus={openFocus}
+          isSheetExpanded={isPeopleOpen}
         />
 
         {focusedItem && (
@@ -85,6 +110,12 @@ export default function ItemSelection() {
             key={focusedItem.id}
             item={focusedItem}
             isAdded={selectedIds.has(focusedItem.id)}
+            currentUser={people.currentUser}
+            people={people.others}
+            sharedWithIds={sharesByItem[focusedItem.id] ?? []}
+            onTogglePerson={toggleSharePerson}
+            isPeopleOpen={isPeopleOpen}
+            onTogglePeople={() => setIsPeopleOpen((open) => !open)}
             onConfirm={toggleFocusedItem}
             onClose={closeFocus}
           />

@@ -1,13 +1,38 @@
 import { useEffect, useRef } from 'react'
-import avatarMe from '@/assets/avatars/me.png'
 import addPersonIcon from '@/assets/icons/add-person.svg'
+import checkIcon from '@/assets/icons/check.svg'
 import closeIcon from '@/assets/icons/close-small.svg'
+import { useFlipReorder } from '@/hooks/useFlipReorder'
 import { formatCurrency } from '@/utils/formatCurrency'
 import styles from './ItemDetailSheet.module.css'
 
-/** Card na base da tela com os detalhes do item em foco. */
-export default function ItemDetailSheet({ item, isAdded, onConfirm, onClose }) {
+/**
+ * Card na base da tela com os detalhes do item em foco.
+ * O botão "+" abre a lista das outras pessoas do evento; o card cresce para cima.
+ * Tocar numa pessoa da lista inclui (ou tira) ela da divisão do item. Na lista, as pessoas
+ * incluídas ficam sempre no início, na ordem em que foram escolhidas.
+ */
+export default function ItemDetailSheet({
+  item,
+  isAdded,
+  currentUser,
+  people,
+  sharedWithIds,
+  onTogglePerson,
+  isPeopleOpen,
+  onTogglePeople,
+  onConfirm,
+  onClose,
+}) {
   const sheetRef = useRef(null)
+  const sharedWith = sharedWithIds
+    .map((id) => people.find((person) => person.id === id))
+    .filter(Boolean)
+  const orderedPeople = [
+    ...sharedWith,
+    ...people.filter((person) => !sharedWithIds.includes(person.id)),
+  ]
+  const flip = useFlipReorder(orderedPeople.map((person) => person.id).join(','))
 
   // leva o foco do teclado para o card e permite fechar com Esc
   useEffect(() => {
@@ -45,12 +70,67 @@ export default function ItemDetailSheet({ item, isAdded, onConfirm, onClose }) {
       </div>
 
       <div className={styles.bottom}>
-        <div className={styles.people}>
-          <img src={avatarMe} alt="Você" className={styles.avatar} />
-          <button type="button" className={styles.addPerson} aria-label="Dividir com outra pessoa">
+        <div className={styles.sharing}>
+          {/* Você e as pessoas que dividem o item, sobrepostas */}
+          <ul className={styles.sharedWith} aria-label="Dividindo este item">
+            {[currentUser, ...sharedWith].map((person, index, list) => (
+              // a foto mais à esquerda fica por cima
+              <li
+                key={person.id}
+                className={styles.sharedPerson}
+                style={{ zIndex: list.length - index }}
+              >
+                <img src={person.avatar} alt={person.name} className={styles.avatar} />
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            className={styles.addPerson}
+            onClick={onTogglePeople}
+            aria-label={isPeopleOpen ? 'Fechar lista de pessoas' : 'Adicionar pessoas'}
+            aria-expanded={isPeopleOpen}
+            aria-controls="event-people"
+          >
             <img src={addPersonIcon} alt="" />
           </button>
         </div>
+
+        {/* A lista abre com a altura crescendo aos poucos (grid 0fr → 1fr). */}
+        <div className={styles.peopleReveal} data-open={isPeopleOpen} inert={!isPeopleOpen}>
+          <div className={styles.peopleClip}>
+            <ul id="event-people" className={styles.people} aria-label="Pessoas no evento">
+              {orderedPeople.map((person, index) => {
+                const isShared = sharedWithIds.includes(person.id)
+                return (
+                  <li key={person.id} className={styles.person} style={{ '--i': index }}>
+                    <button
+                      type="button"
+                      ref={flip.register(person.id)}
+                      className={styles.personButton}
+                      aria-pressed={isShared}
+                      onClick={() => {
+                        flip.capture()
+                        onTogglePerson(person.id)
+                      }}
+                    >
+                      <span className={styles.personPhoto}>
+                        <img src={person.avatar} alt="" className={styles.avatar} />
+                        {isShared && (
+                          <span className={styles.check}>
+                            <img src={checkIcon} alt="" />
+                          </span>
+                        )}
+                      </span>
+                      <span className={styles.personName}>{person.name}</span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        </div>
+
         <button type="button" className={styles.confirm} onClick={onConfirm}>
           {isAdded ? 'Remover da conta' : 'Adicionar à conta'}
         </button>

@@ -5,10 +5,8 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   width: calc(100% - 35px);
   max-width: 367px;
-  height: 273px;
   padding: 16px 24px;
   border-radius: 32px;
   background: #303030;
@@ -65,22 +63,53 @@
   cursor: pointer;
 }
 
+/* Espaço fixo entre o preço e a foto: não muda quando o card cresce. */
 .bottom {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  margin-top: 64px;
 }
 
-.people {
+.sharing {
   display: flex;
   gap: 14px;
 }
 
+/* Você + pessoas que dividem o item, sobrepostas 9px */
+.sharedWith {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  isolation: isolate;
+}
+
+.sharedPerson {
+  position: relative;
+}
+
+.sharedPerson + .sharedPerson {
+  margin-left: -9px;
+  animation: join 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sharedPerson + .sharedPerson .avatar {
+  border: 1px solid #fff;
+}
+
+@keyframes join {
+  from {
+    opacity: 0;
+    transform: translateX(-14px) scale(0.7);
+  }
+}
+
 .avatar {
+  display: block;
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  transform: rotate(-1.77deg);
+  object-fit: cover;
 }
 
 .addPerson {
@@ -93,7 +122,123 @@
   cursor: pointer;
 }
 
+/* O + gira 45° e vira um x enquanto a lista está aberta. */
+.addPerson img {
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.addPerson[aria-expanded='true'] img {
+  transform: rotate(45deg);
+}
+
+/* ---------- Lista de pessoas do evento ---------- */
+
+/* A altura cresce aos poucos: grid de 0fr para 1fr. Como o card é preso à base, cresce para cima. */
+.peopleReveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.peopleReveal[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.peopleClip {
+  min-height: 0;
+  overflow: hidden;
+  /* a lista pode avançar sobre o padding direito do card, como no Figma */
+  margin-right: -24px;
+}
+
+.people {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 26px 24px 0 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.person {
+  flex-shrink: 0;
+  width: 80px;
+  /* desliza da direita para a esquerda, uma pessoa depois da outra */
+  opacity: 0;
+  transform: translateX(48px);
+  transition:
+    transform 0.25s ease,
+    opacity 0.2s ease;
+}
+
+.peopleReveal[data-open='true'] .person {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease;
+  transition-delay: calc(0.15s + var(--i) * 0.08s);
+}
+
+.personButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.personPhoto {
+  position: relative;
+}
+
+.person .avatar {
+  border: 1px solid #fff;
+}
+
+/* Marca de pessoa incluída na divisão */
+.check {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #7dff9b;
+  animation: pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.check img {
+  display: block;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+.personName {
+  font-family: 'Inter Variable', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: normal;
+  text-align: center;
+}
+
+/* ---------- Botão principal ---------- */
 .confirm {
+  margin-top: 24px;
   height: 51px;
   border: none;
   border-radius: 50px;
@@ -113,6 +258,7 @@
 
 .close:focus-visible,
 .addPerson:focus-visible,
+.personButton:focus-visible,
 .confirm:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
@@ -121,5 +267,16 @@
 @media (prefers-reduced-motion: reduce) {
   .sheet {
     animation: none;
+  }
+
+  .sharedPerson,
+  .check {
+    animation: none !important;
+  }
+
+  .peopleReveal,
+  .person,
+  .addPerson img {
+    transition: none !important;
   }
 }
