@@ -175,8 +175,8 @@
 
 .editLink {
   font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 900;
+  font-size: 16px;
+  font-weight: 400; /* 55 Roman */
   letter-spacing: 0.6px;
   color: #7dff9b;
   text-decoration: none;
