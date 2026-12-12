@@ -13,7 +13,7 @@
   },
   {
     "id": "batata-frita-1",
-    "name": "Batata frita",
+    "name": "Porção de batata frita",
     "price": 32,
     "image": "/images/items/batata-frita-1.png"
   },
@@ -75,7 +75,7 @@
   },
   {
     "id": "batata-frita-2",
-    "name": "Batata frita",
+    "name": "Porção de batata frita",
     "price": 32,
     "image": "/images/items/batata-frita-2.png"
   }

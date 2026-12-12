@@ -1,38 +1,75 @@
+import { useState } from 'react'
 import { useInertialPan } from '@/hooks/useInertialPan'
 import { formatCurrency } from '@/utils/formatCurrency'
+import { getFocusTransforms } from './focusLayout'
 import { getFloatTiming, getItemPosition, getWorldSize } from './itemLayout'
 import styles from './ItemCanvas.module.css'
 
 /**
  * Espaço arrastável em qualquer direção com os itens consumidos espalhados.
- * Tocar num item alterna a seleção; arrastar move o espaço.
+ * Tocar num item coloca ele em foco: ele vai para o centro e os demais se afastam.
  */
-export default function ItemCanvas({ items, selectedIds, onToggle }) {
+export default function ItemCanvas({ items, selectedIds, focusedId, onFocus }) {
   const worldSize = getWorldSize(items.length)
-  const { viewportRef, contentRef, wasDraggedRef } = useInertialPan(worldSize)
+  const isFocusing = focusedId !== null
+  const { viewportRef, contentRef, wasDraggedRef, freeze } = useInertialPan(worldSize, {
+    enabled: !isFocusing,
+  })
+  // foto do momento do clique, usada para calcular para onde cada item vai
+  const [snapshot, setSnapshot] = useState(null)
 
-  function handleItemClick(id) {
+  const positions = Object.fromEntries(
+    items.map((item, index) => [item.id, getItemPosition(index)]),
+  )
+  const transforms =
+    isFocusing && snapshot ? getFocusTransforms(focusedId, snapshot, positions) : null
+
+  function handleItemClick(event, id) {
     // o navegador pode disparar um clique ao final de um arrasto: ignora
-    if (wasDraggedRef.current) return
-    onToggle(id)
+    if (wasDraggedRef.current || isFocusing) return
+    const pan = freeze()
+    const button = event.currentTarget
+    setSnapshot({
+      panX: pan.x,
+      panY: pan.y,
+      viewportWidth: viewportRef.current.clientWidth,
+      viewportHeight: viewportRef.current.clientHeight,
+      itemWidth: button.offsetWidth,
+      itemHeight: button.offsetHeight,
+    })
+    onFocus(id)
   }
 
   return (
-    <div ref={viewportRef} className={styles.viewport}>
+    <div ref={viewportRef} className={styles.viewport} data-focusing={isFocusing}>
       <ul ref={contentRef} className={styles.world} style={worldSize}>
         {items.map((item, index) => {
           const isSelected = selectedIds.has(item.id)
+          const isFocused = item.id === focusedId
+          const isHidden = isFocusing && !isFocused
+          const transform = transforms?.[item.id]
 
           return (
-            <li key={item.id} className={styles.slot} style={getItemPosition(index)}>
+            <li
+              key={item.id}
+              className={styles.slot}
+              data-focused={isFocused}
+              data-hidden={isHidden}
+              inert={isHidden}
+              style={{
+                ...positions[item.id],
+                transform: transform
+                  ? `translate(${transform.x}px, ${transform.y}px) translate(-50%, -50%) scale(${transform.scale})`
+                  : undefined,
+              }}
+            >
               <div className={styles.float} style={getFloatTiming(index)}>
                 <button
                   type="button"
                   className={styles.item}
-                  data-selected={isSelected}
-                  aria-pressed={isSelected}
-                  aria-label={`${item.name}, ${formatCurrency(item.price)}`}
-                  onClick={() => handleItemClick(item.id)}
+                  data-selected={isSelected && !isFocused}
+                  aria-label={`${item.name}, ${formatCurrency(item.price)}${isSelected ? ', na sua conta' : ''}`}
+                  onClick={(event) => handleItemClick(event, item.id)}
                 >
                   <img src={item.image} alt="" className={styles.image} draggable={false} />
                 </button>

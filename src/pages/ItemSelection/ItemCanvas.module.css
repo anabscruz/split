@@ -25,6 +25,27 @@
 .slot {
   position: absolute;
   transform: translate(-50%, -50%);
+  /* transição de foco (ida e volta) */
+  transition:
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease;
+}
+
+.slot[data-focused='true'] {
+  z-index: 1;
+}
+
+/* Os demais itens se afastam e, já fora da tela, somem. */
+.slot[data-hidden='true'] {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.9s cubic-bezier(0.33, 0, 0.2, 1),
+    opacity 0.3s ease 0.55s;
+}
+
+.viewport[data-focusing='true'] {
+  cursor: default;
 }
 
 /* Flutuação leve e contínua, como objetos sem gravidade. */
@@ -59,11 +80,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.viewport:not([data-dragging='true']) .item {
+.viewport:not([data-dragging='true'], [data-focusing='true']) .item {
   cursor: pointer;
 }
 
-.viewport:not([data-dragging='true']) .item:hover {
+.viewport:not([data-dragging='true'], [data-focusing='true']) .item:hover {
   transform: scale(1.04);
 }
 

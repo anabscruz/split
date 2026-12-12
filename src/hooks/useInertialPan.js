@@ -19,14 +19,22 @@ function clamp(value, min, max) {
  *
  * Retorna refs para o container visível (`viewportRef`) e para o conteúdo que se move
  * (`contentRef`), além de `wasDraggedRef`, que fica `true` logo após um arrasto
- * (útil para ignorar o clique que o navegador dispara ao soltar).
+ * (útil para ignorar o clique que o navegador dispara ao soltar), e `freeze()`, que para
+ * o movimento e devolve a posição atual (`{ x, y }`).
  *
  * @param {{ width: number, height: number }} contentSize Tamanho do conteúdo em px.
+ * @param {{ enabled?: boolean }} options Com `enabled: false` o arrasto fica desligado.
  */
-export function useInertialPan(contentSize) {
+export function useInertialPan(contentSize, { enabled = true } = {}) {
   const viewportRef = useRef(null)
   const contentRef = useRef(null)
   const wasDraggedRef = useRef(false)
+  const enabledRef = useRef(enabled)
+  const controlsRef = useRef(null)
+
+  useEffect(() => {
+    enabledRef.current = enabled
+  }, [enabled])
 
   useEffect(() => {
     const viewport = viewportRef.current
@@ -104,7 +112,7 @@ export function useInertialPan(contentSize) {
     }
 
     function onPointerDown(event) {
-      if (pointer || event.button !== 0) return
+      if (!enabledRef.current || pointer || event.button !== 0) return
       if (frame) cancelAnimationFrame(frame)
       frame = null
       velocity.x = 0
@@ -174,6 +182,21 @@ export function useInertialPan(contentSize) {
       startMomentum()
     }
 
+    controlsRef.current = {
+      freeze() {
+        if (frame) cancelAnimationFrame(frame)
+        frame = null
+        pointer = null
+        delete viewport.dataset.dragging
+        velocity.x = 0
+        velocity.y = 0
+        position.x = clamp(position.x, bounds.minX, bounds.maxX)
+        position.y = clamp(position.y, bounds.minY, bounds.maxY)
+        render()
+        return { x: position.x, y: position.y }
+      },
+    }
+
     computeBounds()
     // começa com o mural centralizado na horizontal, colado no topo
     position.x = (bounds.minX + bounds.maxX) / 2
@@ -203,5 +226,7 @@ export function useInertialPan(contentSize) {
     }
   }, [contentSize.width, contentSize.height])
 
-  return { viewportRef, contentRef, wasDraggedRef }
+  const freeze = () => controlsRef.current?.freeze() ?? { x: 0, y: 0 }
+
+  return { viewportRef, contentRef, wasDraggedRef, freeze }
 }
