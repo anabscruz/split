@@ -3,6 +3,6 @@
 export const bill = {
   id: 'happy-hour',
   title: 'Happy hour da firma',
-  progress: 0.42,
+  progress: 0.47,
   myPartialTotal: 40,
 }

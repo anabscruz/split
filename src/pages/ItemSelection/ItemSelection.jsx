@@ -52,7 +52,11 @@ export default function ItemSelection() {
         <header className={styles.header}>
           <div className={styles.heading}>
             <h1 className={styles.title}>{bill.title}</h1>
-            <ProgressBar value={bill.progress} label="Progresso da divisão" />
+            <ProgressBar
+              value={bill.progress}
+              label="Progresso da divisão"
+              className={styles.progress}
+            />
           </div>
           <button
             type="button"

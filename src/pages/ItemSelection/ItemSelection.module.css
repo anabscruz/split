@@ -39,10 +39,14 @@
 }
 
 .title {
-  font-size: 36px;
+  font-size: 32px;
   font-weight: 200;
   line-height: normal;
   white-space: nowrap;
+}
+
+.progress {
+  width: 251px;
 }
 
 .closeButton {
