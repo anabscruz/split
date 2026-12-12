@@ -1,5 +1,6 @@
 import { bill } from '@/mocks/bill'
 import items from '@/mocks/items.json'
+import { paymentStatus } from '@/mocks/payments'
 import { CURRENT_USER_ID, users } from '@/mocks/users'
 
 // Simula a latência de uma API real, para prototipar estados de carregamento.
@@ -23,5 +24,20 @@ export async function getEventPeople() {
   return {
     currentUser: all.find((user) => user.id === CURRENT_USER_ID),
     others: all.filter((user) => user.id !== CURRENT_USER_ID),
+  }
+}
+
+/** Quem já pagou, quanto, e quanto ainda falta. */
+export async function getPaymentStatus() {
+  await delay()
+  const { pending, payments } = structuredClone(paymentStatus)
+  const people = structuredClone(users)
+  return {
+    pending,
+    paid: payments.reduce((sum, payment) => sum + payment.amount, 0),
+    payments: payments.map((payment) => ({
+      ...payment,
+      person: people.find((person) => person.id === payment.userId),
+    })),
   }
 }

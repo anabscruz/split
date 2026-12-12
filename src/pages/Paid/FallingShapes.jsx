@@ -1,0 +1,170 @@
+import Matter from 'matter-js'
+import { useEffect, useRef } from 'react'
+import blobShape from '@/assets/shapes/blob-cyan.svg'
+import { formatCurrency } from '@/utils/formatCurrency'
+import { createShape, radiusForAmount } from './shapes'
+import styles from './FallingShapes.module.css'
+
+const { Engine, Composite, Bodies, Body } = Matter
+
+const DROP_INTERVAL = 3000 // ms entre a entrada de cada forma
+const FIRST_DROP_DELAY = 600 // ms antes da primeira
+const WALL = 200 // espessura das paredes invisíveis
+// onde cada forma entra, em fração da largura (as formas caem e se acomodam no fundo)
+const DROP_X = [0.62, 0.22, 0.82, 0.45, 0.3, 0.7]
+
+/**
+ * Formas que caem do topo e se empilham no fundo, com física real (Matter.js).
+ * Cada forma leva a foto de quem pagou e o valor; quanto maior o valor, maior a forma.
+ */
+export default function FallingShapes({ payments }) {
+  const containerRef = useRef(null)
+  const elementsRef = useRef([])
+
+  useEffect(() => {
+    const container = containerRef.current
+    const engine = Engine.create({ gravity: { y: 1 } })
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const shapes = [] // { shape, element }
+    const maxAmount = getMaxAmount(payments)
+    const timers = []
+    let frame = null
+
+    // chão e paredes laterais, sem teto: as formas entram por cima
+    let walls = []
+    function placeWalls() {
+      const { clientWidth: w, clientHeight: h } = container
+      Composite.remove(engine.world, walls)
+      walls = [
+        Bodies.rectangle(w / 2, h + WALL / 2, w + WALL * 2, WALL, { isStatic: true }),
+        Bodies.rectangle(-WALL / 2, 0, WALL, h * 4, { isStatic: true }),
+        Bodies.rectangle(w + WALL / 2, 0, WALL, h * 4, { isStatic: true }),
+      ]
+      Composite.add(engine.world, walls)
+    }
+    placeWalls()
+
+    function render() {
+      for (const { shape, element } of shapes) {
+        const { position, angle } = shape.body
+        const half = shape.size / 2
+        element.style.transform = `translate(${position.x - half}px, ${position.y - half}px) rotate(${angle - shape.baseAngle}rad)`
+      }
+    }
+
+    function drop(index) {
+      const element = elementsRef.current[index]
+      if (!element) return
+      const width = container.clientWidth
+      const payment = payments[index]
+      const x = DROP_X[index % DROP_X.length] * width
+      const shape = createShape(payment.shape, x, 0, radiusForAmount(payment.amount, maxAmount))
+      // começa logo acima da tela, levemente inclinada e girando
+      Body.setPosition(shape.body, { x, y: -shape.size / 2 - 10 })
+      Body.setAngle(shape.body, shape.baseAngle + (index % 2 ? 0.25 : -0.2))
+      Body.setAngularVelocity(shape.body, index % 2 ? -0.02 : 0.025)
+      Composite.add(engine.world, shape.body)
+      shapes.push({ shape, element })
+      element.hidden = false
+    }
+
+    function loop() {
+      Engine.update(engine, 1000 / 60)
+      render()
+      frame = requestAnimationFrame(loop)
+    }
+
+    if (reducedMotion) {
+      // sem animação: simula tudo de uma vez e mostra o resultado final
+      payments.forEach((_, index) => {
+        drop(index)
+        for (let step = 0; step < 90; step++) Engine.update(engine, 1000 / 60)
+      })
+      for (let step = 0; step < 240; step++) Engine.update(engine, 1000 / 60)
+      render()
+    } else {
+      payments.forEach((_, index) => {
+        timers.push(setTimeout(() => drop(index), FIRST_DROP_DELAY + index * DROP_INTERVAL))
+      })
+      frame = requestAnimationFrame(loop)
+    }
+
+    const resizeObserver = new ResizeObserver(placeWalls)
+    resizeObserver.observe(container)
+
+    return () => {
+      timers.forEach(clearTimeout)
+      if (frame) cancelAnimationFrame(frame)
+      resizeObserver.disconnect()
+      Composite.clear(engine.world, false)
+      Engine.clear(engine)
+    }
+  }, [payments])
+
+  const maxAmount = getMaxAmount(payments)
+
+  return (
+    <div ref={containerRef} className={styles.stage} aria-hidden="true">
+      {payments.map((payment, index) => (
+        <ShapeView
+          key={payment.userId}
+          ref={(element) => {
+            elementsRef.current[index] = element
+          }}
+          payment={payment}
+          radius={radiusForAmount(payment.amount, maxAmount)}
+        />
+      ))}
+    </div>
+  )
+}
+
+function getMaxAmount(payments) {
+  return Math.max(...payments.map((payment) => payment.amount))
+}
+
+function ShapeView({ ref, payment, radius }) {
+  // só para saber tamanho e desenho; o corpo de verdade é criado ao cair
+  const shape = createShape(payment.shape, 0, 0, radius)
+  const half = shape.size / 2
+
+  return (
+    <div
+      ref={ref}
+      className={styles.shape}
+      style={{ width: shape.size, height: shape.size }}
+      hidden
+    >
+      {shape.isBlob ? (
+        <div
+          className={styles.blob}
+          style={{
+            backgroundColor: payment.color,
+            maskImage: `url("${blobShape}")`,
+            WebkitMaskImage: `url("${blobShape}")`,
+          }}
+        />
+      ) : (
+        <svg viewBox={`${-half} ${-half} ${shape.size} ${shape.size}`} className={styles.svg}>
+          {shape.path ? (
+            <path d={shape.path} fill={payment.color} />
+          ) : (
+            <circle r={half} fill={payment.color} />
+          )}
+        </svg>
+      )}
+
+      <div className={styles.content}>
+        <img
+          src={payment.person.avatar}
+          alt=""
+          className={styles.avatar}
+          style={{ width: shape.avatarSize, height: shape.avatarSize }}
+        />
+        <span className={styles.amount} style={{ fontSize: shape.fontSize }}>
+          {formatCurrency(payment.amount)}
+        </span>
+      </div>
+    </div>
+  )
+}

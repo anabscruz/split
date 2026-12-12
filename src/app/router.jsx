@@ -3,6 +3,7 @@ import AppLayout from '@/components/layout/AppLayout'
 import Home from '@/pages/Home'
 import ItemSelection from '@/pages/ItemSelection'
 import NotFound from '@/pages/NotFound'
+import Paid from '@/pages/Paid'
 
 // Para adicionar uma nova tela de protótipo:
 // 1. crie a pasta em src/pages/NomeDaTela
@@ -11,6 +12,7 @@ export const router = createBrowserRouter([
   // Telas mobile em tela cheia
   { path: '/', element: <Home /> },
   { path: '/conferencia', element: <ItemSelection /> },
+  { path: '/pago', element: <Paid /> },
 
   // Demais páginas usam o layout padrão (com cabeçalho)
   {
