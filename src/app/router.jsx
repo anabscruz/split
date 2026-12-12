@@ -6,19 +6,15 @@ import NotFound from '@/pages/NotFound'
 
 // Para adicionar uma nova tela de protótipo:
 // 1. crie a pasta em src/pages/NomeDaTela
-// 2. registre a rota aqui dentro de `children`
+// 2. registre a rota aqui
 export const router = createBrowserRouter([
+  // Telas mobile em tela cheia
+  { path: '/', element: <Home /> },
+  { path: '/conferencia', element: <ItemSelection /> },
+
+  // Demais páginas usam o layout padrão (com cabeçalho)
   {
-    path: '/',
     element: <AppLayout />,
-    children: [
-      { index: true, element: <Home /> },
-      { path: '*', element: <NotFound /> },
-    ],
-  },
-  {
-    // Tela mobile em tela cheia, fora do layout padrão.
-    path: '/conferencia',
-    element: <ItemSelection />,
+    children: [{ path: '*', element: <NotFound /> }],
   },
 ])

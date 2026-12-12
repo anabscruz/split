@@ -1,21 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import Button from '@/components/ui/Button'
-import { getUsers } from '@/services/api'
+import addPersonIcon from '@/assets/icons/add-person.svg'
+import blobCyan from '@/assets/shapes/blob-cyan.svg'
+import circleYellow from '@/assets/shapes/circle-yellow.svg'
+import dropPurple from '@/assets/shapes/drop-purple.svg'
+import { getBill, getUsers } from '@/services/api'
 import styles from './Home.module.css'
 
 export default function Home() {
   const navigate = useNavigate()
-  const [users, setUsers] = useState([])
-  const [isLoading, setIsLoading] = useState(true)
+  const [data, setData] = useState(null)
 
   useEffect(() => {
     let ignore = false
-    getUsers().then((data) => {
-      if (!ignore) {
-        setUsers(data)
-        setIsLoading(false)
-      }
+    Promise.all([getBill(), getUsers()]).then(([bill, users]) => {
+      if (!ignore) setData({ bill, users })
     })
     return () => {
       ignore = true
@@ -23,27 +22,37 @@ export default function Home() {
   }, [])
 
   return (
-    <section className={styles.home}>
-      <h1 className={styles.title}>Split</h1>
-      <p className={styles.subtitle}>Protótipo para o laboratório de Product Design.</p>
+    <div className={styles.page}>
+      <main className={styles.screen} aria-busy={!data}>
+        {/* Formas decorativas */}
+        <img src={circleYellow} alt="" className={`${styles.shape} ${styles.circle}`} />
+        <img src={blobCyan} alt="" className={`${styles.shape} ${styles.blob}`} />
+        <img src={dropPurple} alt="" className={`${styles.shape} ${styles.drop}`} />
+        <div className={`${styles.shape} ${styles.pill}`} />
 
-      <div className={styles.card}>
-        <h2 className={styles.cardTitle}>Pessoas (dados mockados)</h2>
-        {isLoading ? (
-          <p className={styles.muted}>Carregando…</p>
-        ) : (
-          <ul className={styles.list}>
-            {users.map((user) => (
-              <li key={user.id}>{user.name}</li>
-            ))}
-          </ul>
+        {data && (
+          <div className={styles.content}>
+            <h1 className={styles.title}>{data.bill.title}</h1>
+
+            <div className={styles.people}>
+              <ul className={styles.avatars} aria-label="Pessoas na conta">
+                {data.users.map((user) => (
+                  <li key={user.id}>
+                    <img src={user.avatar} alt={user.name} className={styles.avatar} />
+                  </li>
+                ))}
+              </ul>
+              <button type="button" className={styles.addPerson} aria-label="Adicionar pessoa">
+                <img src={addPersonIcon} alt="" />
+              </button>
+            </div>
+
+            <button type="button" className={styles.cta} onClick={() => navigate('/conferencia')}>
+              Ler conta
+            </button>
+          </div>
         )}
-      </div>
-
-      <div className={styles.actions}>
-        <Button onClick={() => navigate('/conferencia')}>Começar</Button>
-        <Button variant="secondary">Saiba mais</Button>
-      </div>
-    </section>
+      </main>
+    </div>
   )
 }

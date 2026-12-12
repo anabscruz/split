@@ -1,39 +1,160 @@
-.home {
+.page {
+  min-height: 100dvh;
+  background: #000;
+}
+
+/* Tela mobile desenhada num frame de 402 × 874 px. */
+.screen {
+  position: relative;
+  width: 100%;
+  max-width: 402px;
+  height: 100dvh;
+  min-height: 600px;
+  margin: 0 auto;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-display);
+}
+
+/* ---------- Formas decorativas (posições do Figma) ---------- */
+.shape {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+
+.circle {
+  top: -134px;
+  left: -242px;
+  width: 378px;
+  height: 378px;
+}
+
+.blob {
+  top: -47.8px;
+  left: 249.2px;
+  width: 249.7px;
+  height: 245.1px;
+}
+
+.drop {
+  bottom: 5px;
+  left: -136px;
+  width: 276px;
+  height: 266px;
+}
+
+.pill {
+  bottom: -415px;
+  left: 261px;
+  width: 415px;
+  height: 612px;
+  border-radius: 159px;
+  background: #ff8c7d;
+}
+
+/* ---------- Conteúdo ---------- */
+.content {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  align-items: center;
+  gap: 45px;
+  /* sobe um pouco o bloco, como no Figma */
+  margin-bottom: 32px;
 }
 
 .title {
-  font-size: var(--font-size-xl);
+  font-size: 32px;
+  font-weight: 200;
+  line-height: normal;
+  white-space: nowrap;
 }
 
-.subtitle,
-.muted {
-  color: var(--color-text-muted);
-}
-
-.card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  padding: var(--space-6);
-}
-
-.cardTitle {
-  font-size: var(--font-size-lg);
-  margin-bottom: var(--space-3);
-}
-
-.list {
-  margin: 0;
-  padding-left: var(--space-6);
-  display: grid;
-  gap: var(--space-1);
-}
-
-.actions {
+.people {
   display: flex;
-  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  width: 253px;
+}
+
+.avatars {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* sobreposição: cada avatar avança 32px; o da esquerda fica por cima */
+.avatars li {
+  position: relative;
+}
+
+.avatars li + li {
+  margin-left: -18px;
+}
+
+.avatars li:nth-child(1) {
+  z-index: 4;
+}
+.avatars li:nth-child(2) {
+  z-index: 3;
+}
+.avatars li:nth-child(3) {
+  z-index: 2;
+}
+.avatars li:nth-child(4) {
+  z-index: 1;
+}
+
+.avatar {
+  display: block;
+  width: 50px;
+  height: 50px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.addPerson {
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.addPerson img {
+  display: block;
+}
+
+.cta {
+  width: 261px;
+  padding: 12px 0;
+  border: none;
+  border-radius: 50px;
+  background: #7dff9b;
+  color: #000;
+  font: inherit;
+  font-size: 24px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.cta:hover {
+  filter: brightness(0.94);
+}
+
+.cta:focus-visible,
+.addPerson:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
