@@ -26,6 +26,8 @@
   flex-direction: column;
   align-items: center;
   gap: 48px;
+  /* deixa o arrasto das formas passar por cima do texto */
+  pointer-events: none;
 }
 
 .title {

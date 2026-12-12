@@ -2,11 +2,21 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  pointer-events: none;
+  touch-action: none; /* o arrasto das formas é tratado pelo Matter.js */
+  user-select: none;
+}
+
+.stage[data-hover='true'] {
+  cursor: grab;
+}
+
+.stage[data-dragging='true'] {
+  cursor: grabbing;
 }
 
 .shape {
   position: absolute;
+  pointer-events: none; /* os cliques vão para o palco, onde o Matter.js decide qual forma pegar */
   top: 0;
   left: 0;
   will-change: transform;

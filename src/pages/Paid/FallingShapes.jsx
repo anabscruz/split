@@ -5,7 +5,7 @@ import { formatCurrency } from '@/utils/formatCurrency'
 import { createShape, radiusForAmount } from './shapes'
 import styles from './FallingShapes.module.css'
 
-const { Engine, Composite, Bodies, Body } = Matter
+const { Engine, Composite, Bodies, Body, Mouse, MouseConstraint, Events, Query } = Matter
 
 const DROP_INTERVAL = 3000 // ms entre a entrada de cada forma
 const FIRST_DROP_DELAY = 600 // ms antes da primeira
@@ -16,6 +16,7 @@ const DROP_X = [0.62, 0.22, 0.82, 0.45, 0.3, 0.7]
 /**
  * Formas que caem do topo e se empilham no fundo, com física real (Matter.js).
  * Cada forma leva a foto de quem pagou e o valor; quanto maior o valor, maior a forma.
+ * Dá para pegar as formas com o mouse ou o dedo, arrastar e arremessar.
  */
 export default function FallingShapes({ payments }) {
   const containerRef = useRef(null)
@@ -44,6 +45,28 @@ export default function FallingShapes({ payments }) {
     }
     placeWalls()
 
+    // arrastar e arremessar: a forma segue o ponteiro como se presa por um elástico
+    // e, ao soltar, mantém a velocidade do gesto
+    const mouse = Mouse.create(container)
+    // o Matter escuta a rodinha do mouse e impede a rolagem da página: não precisamos disso
+    container.removeEventListener('wheel', mouse.mousewheel)
+    container.removeEventListener('mousewheel', mouse.mousewheel)
+    container.removeEventListener('DOMMouseScroll', mouse.mousewheel)
+    const mouseConstraint = MouseConstraint.create(engine, {
+      mouse,
+      constraint: { stiffness: 0.2, damping: 0.1, render: { visible: false } },
+    })
+    Composite.add(engine.world, mouseConstraint)
+    Events.on(mouseConstraint, 'startdrag', () => (container.dataset.dragging = 'true'))
+    Events.on(mouseConstraint, 'enddrag', () => delete container.dataset.dragging)
+
+    // cursor de "pegar" só quando o ponteiro está sobre uma forma
+    function updateHover() {
+      const bodies = shapes.map(({ shape }) => shape.body)
+      const isOverShape = Query.point(bodies, mouse.position).length > 0
+      container.dataset.hover = isOverShape ? 'true' : 'false'
+    }
+
     function render() {
       for (const { shape, element } of shapes) {
         const { position, angle } = shape.body
@@ -71,6 +94,7 @@ export default function FallingShapes({ payments }) {
     function loop() {
       Engine.update(engine, 1000 / 60)
       render()
+      updateHover()
       frame = requestAnimationFrame(loop)
     }
 
@@ -86,8 +110,9 @@ export default function FallingShapes({ payments }) {
       payments.forEach((_, index) => {
         timers.push(setTimeout(() => drop(index), FIRST_DROP_DELAY + index * DROP_INTERVAL))
       })
-      frame = requestAnimationFrame(loop)
     }
+    // a simulação continua rodando para as formas poderem ser arremessadas
+    frame = requestAnimationFrame(loop)
 
     const resizeObserver = new ResizeObserver(placeWalls)
     resizeObserver.observe(container)
@@ -96,6 +121,8 @@ export default function FallingShapes({ payments }) {
       timers.forEach(clearTimeout)
       if (frame) cancelAnimationFrame(frame)
       resizeObserver.disconnect()
+      Mouse.clearSourceEvents(mouse)
+      Events.off(mouseConstraint)
       Composite.clear(engine.world, false)
       Engine.clear(engine)
     }
