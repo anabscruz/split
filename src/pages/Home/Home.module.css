@@ -72,13 +72,12 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 45px;
-  /* sobe um pouco o bloco, como no Figma */
-  margin-bottom: 32px;
+  gap: 24px;
+  width: 256px; /* centralizado na tela, como no Figma */
 }
 
 .title {
+  text-align: center;
   font-size: 32px;
   font-weight: 200;
   line-height: normal;
@@ -89,7 +88,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 253px;
 }
 
 .avatars {
@@ -99,13 +97,13 @@
   list-style: none;
 }
 
-/* sobreposição: cada avatar avança 32px; o da esquerda fica por cima */
+/* sobreposição: cada avatar avança 35px; o da esquerda fica por cima */
 .avatars li {
   position: relative;
 }
 
 .avatars li + li {
-  margin-left: -18px;
+  margin-left: -15px;
 }
 
 .avatars li:nth-child(1) {
@@ -145,15 +143,17 @@
 }
 
 .cta {
-  width: 261px;
-  padding: 12px 0;
+  width: 100%;
+  height: 51px;
+  padding: 8px 0;
   border: none;
   border-radius: 50px;
   background: #7dff9b;
-  color: #000;
+  color: #2b2b2b;
   font: inherit;
-  font-size: 24px;
-  font-weight: 900;
+  font-size: 20px;
+  font-weight: 400; /* 55 Roman */
+  letter-spacing: 0.8px;
   cursor: pointer;
   transition: filter 0.15s ease;
 }

@@ -48,7 +48,7 @@ export default function Home() {
             </div>
 
             <button type="button" className={styles.cta} onClick={() => navigate('/conferencia')}>
-              Ler conta
+              Ler nota
             </button>
           </div>
         )}
