@@ -23,7 +23,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 60px;
+  /* no Figma: 73px entre a última linha de um bloco e o título do próximo (16 + 41 + 16) */
+  gap: 41px;
   padding: 59px 0 24px;
 }
 
@@ -86,6 +87,7 @@
 
 .rows {
   min-height: 0;
+  margin: 0; /* tira a margem padrão do <dl> */
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -102,8 +104,9 @@
   line-height: 24px;
 }
 
+/* cada nome ocupa 28px (24 + 2px de respiro em cima e embaixo): linhas a cada 36px */
 .row dt {
-  padding: 0 2px;
+  padding: 2px;
 }
 
 .row dd {
