@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import helpIcon from '@/assets/icons/help.svg'
 import BillHeader from '@/components/ui/BillHeader'
+import BottomNav from '@/components/ui/BottomNav'
 import { getBill, getEventPeople } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
 import { formatCurrency } from '@/utils/formatCurrency'
@@ -93,14 +94,13 @@ export default function Payment() {
           </BillSection>
         </main>
 
-        <footer className={styles.footer}>
-          <button type="button" className={styles.payButton} onClick={() => navigate('/pago')}>
-            Pagar {formatCurrency(total)}
-          </button>
-          <Link to="/conferencia" className={styles.editLink}>
-            Editar divisão
-          </Link>
-        </footer>
+        <BottomNav
+          backLabel="Voltar e editar a divisão"
+          onBack={() => navigate('/conferencia')}
+          nextLabel={`Pagar ${formatCurrency(total)}`}
+          onNext={() => navigate('/pago')}
+          rightInset={17}
+        />
       </div>
     </div>
   )

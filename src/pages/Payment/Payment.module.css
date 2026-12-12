@@ -25,13 +25,13 @@
   align-items: center;
   /* no Figma: 73px entre a última linha de um bloco e o título do próximo (16 + 41 + 16) */
   gap: 41px;
-  padding: 59px 0 24px;
+  /* 33px abaixo do header; embaixo, espaço para a navegação fixa não cobrir a lista */
+  padding: 33px 24px 90px;
 }
 
 .section {
-  width: 330px;
-  max-width: calc(100% - 48px);
-  padding: 16px 24px;
+  width: 100%;
+  padding: 16px 0;
 }
 
 .sectionTitle {
@@ -145,46 +145,4 @@
     opacity: 0;
     transform: translateY(-4px);
   }
-}
-
-.footer {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  padding: 16px 0 41px;
-}
-
-.payButton {
-  width: 317px;
-  max-width: calc(100% - 48px);
-  height: 51px;
-  border: none;
-  border-radius: 50px;
-  background: #7dff9b;
-  color: #2b2b2b;
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 400;
-  letter-spacing: 0.8px;
-  cursor: pointer;
-  transition: transform 0.15s ease;
-}
-
-.payButton:active {
-  transform: scale(0.97);
-}
-
-.editLink {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 400; /* 55 Roman */
-  letter-spacing: 0.6px;
-  color: #7dff9b;
-  text-decoration: none;
-}
-
-.editLink:hover {
-  text-decoration: underline;
 }

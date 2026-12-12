@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import arrowLeft from '@/assets/icons/arrow-left.svg'
-import arrowRight from '@/assets/icons/arrow-right.svg'
 import BillHeader from '@/components/ui/BillHeader'
+import BottomNav from '@/components/ui/BottomNav'
 import { getBill, getEventPeople } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
 import { getMyItems, getMyTotals } from '@/utils/myBill'
@@ -75,24 +74,12 @@ export default function ItemSelection() {
         />
 
         {/* setas só aparecem enquanto dá para navegar pelo mural (nenhum item em foco) */}
-        <nav
-          className={styles.nav}
-          data-hidden={focusedItem ? 'true' : 'false'}
-          inert={!!focusedItem}
-        >
-          <button
-            type="button"
-            className={styles.backButton}
-            onClick={() => navigate('/')}
-            aria-label="Voltar"
-          >
-            <img src={arrowLeft} alt="" width="17" height="13" />
-          </button>
-          <button type="button" className={styles.payButton} onClick={goToPayment}>
-            Pagar
-            <img src={arrowRight} alt="" width="17" height="13" />
-          </button>
-        </nav>
+        <BottomNav
+          onBack={() => navigate('/')}
+          nextLabel="Pagar"
+          onNext={goToPayment}
+          hidden={!!focusedItem}
+        />
 
         {focusedItem && (
           <ItemDetailSheet

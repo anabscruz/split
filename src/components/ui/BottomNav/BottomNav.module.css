@@ -1,0 +1,54 @@
+.nav {
+  position: absolute;
+  left: 18px;
+  right: var(--right-inset, 29px);
+  bottom: 24px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none; /* só os botões recebem toque; o resto da tela continua interativo */
+  font-family: var(--font-display);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.nav[data-hidden='true'] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.nav button {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.nav button:active {
+  transform: scale(0.96);
+}
+
+.backButton {
+  width: 60px;
+  padding: 0;
+  border: 1px solid #fff;
+  background: #000;
+}
+
+.nextButton {
+  gap: 16px;
+  padding: 6px 17px 6px 24px;
+  border: none;
+  background: #7dff9b;
+  color: #000;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 400; /* 55 Roman */
+  white-space: nowrap;
+}
