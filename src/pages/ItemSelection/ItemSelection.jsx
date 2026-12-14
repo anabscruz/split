@@ -75,7 +75,7 @@ export default function ItemSelection() {
 
         {/* setas só aparecem enquanto dá para navegar pelo mural (nenhum item em foco) */}
         <BottomNav
-          onBack={() => navigate('/')}
+          onBack={() => navigate('/leitura')}
           nextLabel="Pagar"
           onNext={goToPayment}
           hidden={!!focusedItem}

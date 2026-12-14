@@ -5,6 +5,7 @@ import ItemSelection from '@/pages/ItemSelection'
 import NotFound from '@/pages/NotFound'
 import Paid from '@/pages/Paid'
 import Payment from '@/pages/Payment'
+import ReadBill from '@/pages/ReadBill'
 
 // Para adicionar uma nova tela de protótipo:
 // 1. crie a pasta em src/pages/NomeDaTela
@@ -12,6 +13,7 @@ import Payment from '@/pages/Payment'
 export const router = createBrowserRouter([
   // Telas mobile em tela cheia
   { path: '/', element: <Home /> },
+  { path: '/leitura', element: <ReadBill /> },
   { path: '/conferencia', element: <ItemSelection /> },
   { path: '/pagamento', element: <Payment /> },
   { path: '/pago', element: <Paid /> },

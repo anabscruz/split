@@ -48,7 +48,7 @@ export default function Home() {
               </button>
             </div>
 
-            <Button fullWidth onClick={() => navigate('/conferencia')}>
+            <Button fullWidth onClick={() => navigate('/leitura')}>
               Ler nota
             </Button>
           </div>
