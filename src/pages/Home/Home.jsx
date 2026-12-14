@@ -4,6 +4,7 @@ import addPersonIcon from '@/assets/icons/add-person.svg'
 import blobCyan from '@/assets/shapes/blob-cyan.svg'
 import circleYellow from '@/assets/shapes/circle-yellow.svg'
 import dropPurple from '@/assets/shapes/drop-purple.svg'
+import Button from '@/components/ui/Button'
 import { getBill, getUsers } from '@/services/api'
 import styles from './Home.module.css'
 
@@ -47,9 +48,9 @@ export default function Home() {
               </button>
             </div>
 
-            <button type="button" className={styles.cta} onClick={() => navigate('/conferencia')}>
+            <Button fullWidth onClick={() => navigate('/conferencia')}>
               Ler nota
-            </button>
+            </Button>
           </div>
         )}
       </main>

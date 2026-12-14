@@ -142,27 +142,6 @@
   display: block;
 }
 
-.cta {
-  width: 100%;
-  height: 51px;
-  padding: 8px 0;
-  border: none;
-  border-radius: 50px;
-  background: #7dff9b;
-  color: #2b2b2b;
-  font: inherit;
-  font-size: 20px;
-  font-weight: 400; /* 55 Roman */
-  letter-spacing: 0.8px;
-  cursor: pointer;
-  transition: filter 0.15s ease;
-}
-
-.cta:hover {
-  filter: brightness(0.94);
-}
-
-.cta:focus-visible,
 .addPerson:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;

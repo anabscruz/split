@@ -1,5 +1,6 @@
 import arrowLeft from '@/assets/icons/arrow-left.svg'
 import arrowRight from '@/assets/icons/arrow-right.svg'
+import Button from '@/components/ui/Button'
 import styles from './BottomNav.module.css'
 
 /**
@@ -22,13 +23,16 @@ export default function BottomNav({
       inert={hidden}
       style={{ '--right-inset': `${rightInset}px` }}
     >
-      <button type="button" className={styles.backButton} onClick={onBack} aria-label={backLabel}>
-        <img src={arrowLeft} alt="" width="17" height="13" />
-      </button>
-      <button type="button" className={styles.nextButton} onClick={onNext}>
+      <Button
+        variant="outline"
+        size="md"
+        icon={arrowLeft}
+        onClick={onBack}
+        aria-label={backLabel}
+      />
+      <Button size="md" icon={arrowRight} onClick={onNext}>
         {nextLabel}
-        <img src={arrowRight} alt="" width="17" height="13" />
-      </button>
+      </Button>
     </nav>
   )
 }

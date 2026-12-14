@@ -1,10 +1,39 @@
 import styles from './Button.module.css'
 
 /**
- * Botão base do protótipo.
- * @param {'primary' | 'secondary'} variant
+ * Botão padrão do projeto. Use sempre ele, para todos os botões terem
+ * a mesma fonte, peso, cores, cantos e respostas ao toque.
+ *
+ * @param {'primary' | 'outline'} [variant] primary: verde; outline: contorno branco sobre preto.
+ * @param {'lg' | 'md'} [size] lg: 51px de altura (ações principais); md: 42px (navegação do rodapé).
+ * @param {string} [icon] Ícone depois do texto (ou sozinho, sem texto — aí informe aria-label).
+ * @param {boolean} [fullWidth] Ocupa toda a largura disponível.
  */
-export default function Button({ variant = 'primary', type = 'button', className = '', ...props }) {
-  const classes = [styles.button, styles[variant], className].filter(Boolean).join(' ')
-  return <button type={type} className={classes} {...props} />
+export default function Button({
+  variant = 'primary',
+  size = 'lg',
+  icon,
+  fullWidth = false,
+  type = 'button',
+  className = '',
+  children,
+  ...props
+}) {
+  const classes = [
+    styles.button,
+    styles[variant],
+    styles[size],
+    fullWidth && styles.fullWidth,
+    !children && styles.iconOnly,
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  return (
+    <button type={type} className={classes} {...props}>
+      {children}
+      {icon && <img src={icon} alt="" width="17" height="13" className={styles.icon} />}
+    </button>
+  )
 }

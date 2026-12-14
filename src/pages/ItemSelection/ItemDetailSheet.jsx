@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import addPersonIcon from '@/assets/icons/add-person.svg'
 import checkIcon from '@/assets/icons/check.svg'
 import closeIcon from '@/assets/icons/close-small.svg'
+import Button from '@/components/ui/Button'
 import { useFlipReorder } from '@/hooks/useFlipReorder'
 import { formatCurrency } from '@/utils/formatCurrency'
 import styles from './ItemDetailSheet.module.css'
@@ -131,9 +132,9 @@ export default function ItemDetailSheet({
           </div>
         </div>
 
-        <button type="button" className={styles.confirm} onClick={onConfirm}>
+        <Button fullWidth className={styles.confirm} onClick={onConfirm}>
           {isAdded ? 'Remover da conta' : 'Adicionar à conta'}
-        </button>
+        </Button>
       </div>
     </section>
   )
