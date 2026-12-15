@@ -17,10 +17,55 @@
   animation: slide-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
 }
 
-/* vindo de um swipe entre itens, o card troca logo */
-.sheet[data-quick-enter='true'] {
-  animation-duration: 0.4s;
-  animation-delay: 0.1s;
+/*
+ * Troca de item por swipe: o card atual desliza para o lado do gesto e some;
+ * o novo vem do lado oposto, seguindo o mesmo sentido, e aparece.
+ * next = swipe para a esquerda; prev = swipe para a direita.
+ */
+.sheet[data-slide='exit-next'] {
+  pointer-events: none;
+  animation: slide-out-left 0.35s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.sheet[data-slide='exit-prev'] {
+  pointer-events: none;
+  animation: slide-out-right 0.35s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.sheet[data-slide='enter-next'] {
+  animation: slide-in-right 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.sheet[data-slide='enter-prev'] {
+  animation: slide-in-left 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+@keyframes slide-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(calc(-50% - 120px));
+  }
+}
+
+@keyframes slide-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(calc(-50% + 120px));
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-50% + 120px));
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-50% - 120px));
+  }
 }
 
 @keyframes slide-up {

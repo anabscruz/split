@@ -21,6 +21,9 @@ import styles from './ItemDetailSheet.module.css'
  * - "Adicionar valor integral": todas as unidades ficam na sua conta.
  *
  * @param {(choice: {mode: 'toggle' | 'quantity' | 'split' | 'full' | 'remove', quantity?: number}) => void} onConfirm
+ * @param {{ phase: 'enter' | 'exit', step: 1 | -1 } | null} slide Troca de item por swipe: o card
+ *   sai para o lado do gesto (exit) ou entra pelo lado oposto (enter). Sem ele, sobe da base.
+ * @param {() => void} onSlideEnd Chamado quando a saída lateral termina.
  */
 export default function ItemDetailSheet({
   item,
@@ -34,8 +37,10 @@ export default function ItemDetailSheet({
   onTogglePeople,
   onConfirm,
   onClose,
-  quickEnter = false,
+  slide = null,
+  onSlideEnd,
 }) {
+  const isExiting = slide?.phase === 'exit'
   const sheetRef = useRef(null)
   const hasUnits = item.quantity > 1
   // etapas do item com várias unidades: 'choose' → 'quantity' | 'split'
@@ -44,13 +49,14 @@ export default function ItemDetailSheet({
 
   // leva o foco do teclado para o card e permite fechar com Esc
   useEffect(() => {
+    if (isExiting) return
     sheetRef.current?.focus()
     function onKeyDown(event) {
       if (event.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  }, [onClose, isExiting])
 
   function backToChoice() {
     if (isPeopleOpen) onTogglePeople()
@@ -74,7 +80,12 @@ export default function ItemDetailSheet({
       ref={sheetRef}
       className={styles.sheet}
       data-units={hasUnits}
-      data-quick-enter={quickEnter}
+      data-slide={slide ? `${slide.phase}-${slide.step > 0 ? 'next' : 'prev'}` : undefined}
+      inert={isExiting}
+      aria-hidden={isExiting || undefined}
+      onAnimationEnd={(event) => {
+        if (isExiting && event.target === event.currentTarget) onSlideEnd?.()
+      }}
       role="dialog"
       aria-labelledby="item-detail-title"
       tabIndex={-1}

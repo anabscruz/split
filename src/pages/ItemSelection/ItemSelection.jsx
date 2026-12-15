@@ -18,8 +18,9 @@ export default function ItemSelection() {
   const [people, setPeople] = useState(preloaded?.people ?? null)
   const [focusedId, setFocusedId] = useState(null)
   const [isPeopleOpen, setIsPeopleOpen] = useState(false)
-  // o card entra mais rápido quando o item veio de um swipe (o item já está em foco)
-  const [isSwiping, setIsSwiping] = useState(false)
+  // troca de item por swipe: o card anterior sai para o lado do gesto e o novo entra pelo outro
+  // ({ exitingId, step }, step 1 = próximo item, -1 = anterior)
+  const [sheetSwap, setSheetSwap] = useState(null)
   // o que está na sua conta fica num estado compartilhado com a tela de pagamento
   const {
     selectedIds,
@@ -46,18 +47,19 @@ export default function ItemSelection() {
 
   const openFocus = useCallback((id) => {
     setIsPeopleOpen(false)
-    setIsSwiping(false)
+    setSheetSwap(null)
     setFocusedId(id)
   }, [])
 
-  const swipeToItem = useCallback((id) => {
+  function swipeToItem(id, step) {
     setIsPeopleOpen(false)
-    setIsSwiping(true)
+    setSheetSwap({ exitingId: focusedId, step })
     setFocusedId(id)
-  }, [])
+  }
 
   const closeFocus = useCallback(() => {
     setIsPeopleOpen(false)
+    setSheetSwap(null)
     setFocusedId(null)
   }, [])
 
@@ -90,6 +92,19 @@ export default function ItemSelection() {
   const myItems = getMyItems(bill.items, selectedIds, sharesByItem, quantitiesByItem)
   const myTotal = getMyTotals(bill.fees, myItems).total
   const focusedItem = bill.items.find((item) => item.id === focusedId)
+  const exitingItem =
+    sheetSwap?.exitingId && sheetSwap.exitingId !== focusedId
+      ? bill.items.find((item) => item.id === sheetSwap.exitingId)
+      : null
+  const sheetProps = (item) => ({
+    item,
+    isAdded: selectedIds.has(item.id),
+    addedQuantity: quantitiesByItem[item.id] ?? 1,
+    currentUser: people.currentUser,
+    people: people.others,
+    sharedWithIds: sharesByItem[item.id] ?? [],
+    onClose: closeFocus,
+  })
   const goToPayment = () => navigate('/pagamento')
 
   return (
@@ -119,21 +134,30 @@ export default function ItemSelection() {
           hidden={!!focusedItem}
         />
 
+        {/* card do item anterior saindo para o lado do swipe (só visual, sem interação) */}
+        {focusedItem && exitingItem && (
+          <ItemDetailSheet
+            key={exitingItem.id}
+            {...sheetProps(exitingItem)}
+            onTogglePerson={() => {}}
+            isPeopleOpen={false}
+            onTogglePeople={() => {}}
+            onConfirm={() => {}}
+            slide={{ phase: 'exit', step: sheetSwap.step }}
+            // tira só o card que saiu: o novo mantém a animação de entrada até o fim
+            onSlideEnd={() => setSheetSwap((swap) => swap && { ...swap, exitingId: null })}
+          />
+        )}
+
         {focusedItem && (
           <ItemDetailSheet
             key={focusedItem.id}
-            item={focusedItem}
-            isAdded={selectedIds.has(focusedItem.id)}
-            addedQuantity={quantitiesByItem[focusedItem.id] ?? 1}
-            currentUser={people.currentUser}
-            people={people.others}
-            sharedWithIds={sharesByItem[focusedItem.id] ?? []}
+            {...sheetProps(focusedItem)}
             onTogglePerson={(personId) => toggleSharePerson(focusedId, personId)}
             isPeopleOpen={isPeopleOpen}
             onTogglePeople={() => setIsPeopleOpen((open) => !open)}
             onConfirm={confirmFocusedItem}
-            onClose={closeFocus}
-            quickEnter={isSwiping}
+            slide={sheetSwap ? { phase: 'enter', step: sheetSwap.step } : null}
           />
         )}
       </div>

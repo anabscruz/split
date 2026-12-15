@@ -91,7 +91,7 @@ export default function ItemCanvas({
     enteringRef.current = { id: nextId, offsetX: step * distance }
     setSnapshot((current) => ({ ...current, itemWidth: size.width, itemHeight: size.height }))
     setDragX(0)
-    onNavigate(nextId)
+    onNavigate(nextId, step)
   }
 
   useEffect(() => {
@@ -127,7 +127,12 @@ export default function ItemCanvas({
       if (Math.hypot(dx, dy) < SWIPE_SLOP) return
       swipe.horizontal = Math.abs(dx) > Math.abs(dy)
       if (swipe.horizontal) {
-        event.currentTarget.setPointerCapture(event.pointerId)
+        // segue o dedo mesmo se ele sair da área (a captura falha se o ponteiro já foi solto)
+        try {
+          event.currentTarget.setPointerCapture(event.pointerId)
+        } catch {
+          // sem captura: o gesto continua normalmente dentro da área
+        }
         setIsDragging(true)
       }
     }
