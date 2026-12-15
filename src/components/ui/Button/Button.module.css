@@ -47,6 +47,17 @@
   color: #fff;
 }
 
+/* contorno verde, para opções lado a lado com o botão principal */
+.secondary {
+  border: 1px solid #7dff9b;
+  background: none;
+  color: #7dff9b;
+}
+
+.secondary:hover:not(:disabled) {
+  background: rgb(125 255 155 / 0.08);
+}
+
 /* ---------- Tamanhos ---------- */
 .lg {
   height: 51px;

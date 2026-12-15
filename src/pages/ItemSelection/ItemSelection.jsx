@@ -25,6 +25,7 @@ export default function ItemSelection() {
     quantitiesByItem,
     toggleItem,
     setItemQuantity,
+    setItemShares,
     toggleSharePerson,
   } = useSplitSelection(bill)
 
@@ -51,17 +52,23 @@ export default function ItemSelection() {
     setFocusedId(null)
   }, [])
 
-  // adiciona com a quantidade escolhida; já na conta: atualiza a quantidade ou remove
-  function confirmFocusedItem(quantity) {
+  /**
+   * Confirmação do card de detalhes.
+   * - toggle: item de uma unidade, adiciona ou remove;
+   * - quantity: só as unidades que você consumiu, sem dividir;
+   * - split: todas as unidades, divididas com as pessoas escolhidas no card;
+   * - full: todas as unidades só na sua conta;
+   * - remove: tira da sua conta.
+   */
+  function confirmFocusedItem({ mode, quantity }) {
+    const item = bill.items.find((entry) => entry.id === focusedId)
     const isAdded = selectedIds.has(focusedId)
-    const addedQuantity = quantitiesByItem[focusedId] ?? 1
-    if (!isAdded) {
-      setItemQuantity(focusedId, quantity)
-      toggleItem(focusedId)
-    } else if (quantity !== addedQuantity) {
-      setItemQuantity(focusedId, quantity)
+    if (mode === 'toggle' || mode === 'remove') {
+      if (mode === 'toggle' || isAdded) toggleItem(focusedId)
     } else {
-      toggleItem(focusedId)
+      setItemQuantity(focusedId, mode === 'quantity' ? quantity : item.quantity)
+      if (mode !== 'split') setItemShares(focusedId, [])
+      if (!isAdded) toggleItem(focusedId)
     }
     closeFocus()
   }

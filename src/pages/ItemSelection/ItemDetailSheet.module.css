@@ -76,54 +76,8 @@
   gap: 14px;
 }
 
-/* ---------- Quantidade (itens com mais de uma unidade na nota) ---------- */
-.stepper {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-}
-
-.stepButton {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid #fff;
-  border-radius: 50%;
-  background: none;
-  color: #fff;
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 300;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    opacity 0.2s ease,
-    transform 0.15s ease;
-}
-
-.stepButton:active:not(:disabled) {
-  transform: scale(0.92);
-}
-
-.stepButton:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
-.stepButton:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-
-.quantity {
-  min-width: 32px;
-  font-size: 20px;
-  font-weight: 450;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
+.sharing[data-centered='true'] {
+  justify-content: center;
 }
 
 /* Você + pessoas que dividem o item, sobrepostas 9px */
@@ -287,6 +241,151 @@
   text-align: center;
 }
 
+/* ---------- Item com mais de uma unidade na nota ---------- */
+.unitsTop {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* quantidade da nota num círculo */
+.unitsBadge {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  font-size: 24px;
+  font-weight: 300;
+}
+
+.unitsName {
+  font-size: 24px;
+  font-weight: 300;
+  line-height: normal;
+}
+
+.unitsTop .close {
+  align-self: center;
+}
+
+/* linha de ponta a ponta do card */
+.divider {
+  margin: 16px -24px;
+  border: none;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.removeLink {
+  align-self: center;
+  margin-top: -8px;
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* etapas de quantidade e de divisão: controles em cima, navegação embaixo */
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 186px;
+  padding-top: 32px;
+}
+
+.stepper {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.minus,
+.plus {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.minus {
+  border: 1px solid #fff;
+}
+
+.minus:active:not(:disabled),
+.plus:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+/* no limite (1 ou o total da nota) o botão fica apagado */
+.minus:disabled {
+  border-color: #666560;
+  cursor: default;
+}
+
+.minus:disabled img,
+.plus:disabled {
+  opacity: 0.35;
+}
+
+.plus:disabled {
+  cursor: default;
+}
+
+.plus img {
+  display: block;
+}
+
+.quantity {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  border: 1px solid #fff;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* sobre o card cinza a seta de voltar não tem fundo preto */
+.back {
+  background: none;
+}
+
+.add {
+  padding-left: 17px;
+}
+
 /* ---------- Botão principal (componente Button; aqui só o encaixe no card) ---------- */
 .confirm {
   margin-top: 24px;
@@ -296,6 +395,9 @@
 
 .close:focus-visible,
 .addPerson:focus-visible,
+.minus:focus-visible,
+.plus:focus-visible,
+.removeLink:focus-visible,
 .personButton:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;

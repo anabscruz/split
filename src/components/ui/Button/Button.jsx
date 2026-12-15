@@ -4,7 +4,8 @@ import styles from './Button.module.css'
  * Botão padrão do projeto. Use sempre ele, para todos os botões terem
  * a mesma fonte, peso, cores, cantos e respostas ao toque.
  *
- * @param {'primary' | 'outline'} [variant] primary: verde; outline: contorno branco sobre preto.
+ * @param {'primary' | 'secondary' | 'outline'} [variant] primary: verde; secondary: contorno verde;
+ *   outline: contorno branco sobre preto.
  * @param {'lg' | 'md'} [size] lg: 51px de altura (ações principais); md: 42px (navegação do rodapé).
  * @param {string} [icon] Ícone depois do texto (ou sozinho, sem texto — aí informe aria-label).
  * @param {boolean} [fullWidth] Ocupa toda a largura disponível.

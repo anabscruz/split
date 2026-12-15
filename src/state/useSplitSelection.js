@@ -49,6 +49,13 @@ export default function useSplitSelection(bill) {
     [update],
   )
 
+  // define de uma vez com quem o item é dividido (ex.: [] para não dividir)
+  const setItemShares = useCallback(
+    (itemId, personIds) =>
+      update((prev) => ({ ...prev, sharesByItem: { ...prev.sharesByItem, [itemId]: personIds } })),
+    [update],
+  )
+
   const setItemQuantity = useCallback(
     (itemId, quantity) =>
       update((prev) => ({
@@ -65,6 +72,7 @@ export default function useSplitSelection(bill) {
     quantitiesByItem: current?.quantitiesByItem ?? {},
     toggleItem,
     setItemQuantity,
+    setItemShares,
     toggleSharePerson,
   }
 }
