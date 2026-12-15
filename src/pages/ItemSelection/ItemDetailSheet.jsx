@@ -34,6 +34,7 @@ export default function ItemDetailSheet({
   onTogglePeople,
   onConfirm,
   onClose,
+  quickEnter = false,
 }) {
   const sheetRef = useRef(null)
   const hasUnits = item.quantity > 1
@@ -73,6 +74,7 @@ export default function ItemDetailSheet({
       ref={sheetRef}
       className={styles.sheet}
       data-units={hasUnits}
+      data-quick-enter={quickEnter}
       role="dialog"
       aria-labelledby="item-detail-title"
       tabIndex={-1}

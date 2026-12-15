@@ -35,6 +35,11 @@
   z-index: 1;
 }
 
+/* durante o swipe o item acompanha o dedo, sem atraso */
+.slot[data-dragging='true'] {
+  transition: none;
+}
+
 /* Os demais itens se afastam e, já fora da tela, somem. */
 .slot[data-hidden='true'] {
   opacity: 0;

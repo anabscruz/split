@@ -18,6 +18,8 @@ export default function ItemSelection() {
   const [people, setPeople] = useState(preloaded?.people ?? null)
   const [focusedId, setFocusedId] = useState(null)
   const [isPeopleOpen, setIsPeopleOpen] = useState(false)
+  // o card entra mais rápido quando o item veio de um swipe (o item já está em foco)
+  const [isSwiping, setIsSwiping] = useState(false)
   // o que está na sua conta fica num estado compartilhado com a tela de pagamento
   const {
     selectedIds,
@@ -44,6 +46,13 @@ export default function ItemSelection() {
 
   const openFocus = useCallback((id) => {
     setIsPeopleOpen(false)
+    setIsSwiping(false)
+    setFocusedId(id)
+  }, [])
+
+  const swipeToItem = useCallback((id) => {
+    setIsPeopleOpen(false)
+    setIsSwiping(true)
     setFocusedId(id)
   }, [])
 
@@ -98,6 +107,7 @@ export default function ItemSelection() {
           selectedIds={selectedIds}
           focusedId={focusedId}
           onFocus={openFocus}
+          onNavigate={swipeToItem}
           isSheetExpanded={isPeopleOpen}
         />
 
@@ -123,6 +133,7 @@ export default function ItemSelection() {
             onTogglePeople={() => setIsPeopleOpen((open) => !open)}
             onConfirm={confirmFocusedItem}
             onClose={closeFocus}
+            quickEnter={isSwiping}
           />
         )}
       </div>

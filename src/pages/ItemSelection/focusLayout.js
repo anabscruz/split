@@ -8,6 +8,24 @@ const EXPANDED_SHEET_EXTRA = 112 // quanto o card cresce com a lista de pessoas:
 const PUSH_DISTANCE = 720 // quanto os outros itens se afastam (px), o suficiente para sair da tela
 
 /**
+ * Transform que leva um item da sua posição no mural ao centro do espaço acima do card.
+ * @param origin Posição (centro) do item no mural.
+ * @param snapshot Pan e área visível no momento do foco.
+ * @param size Largura e altura do item, sem escala.
+ * @param offsetX Deslocamento horizontal extra (px), usado no swipe entre itens.
+ */
+export function getCenterTransform(origin, snapshot, size, isSheetExpanded = false, offsetX = 0) {
+  const targetX = snapshot.viewportWidth / 2 - snapshot.panX
+  const sheetSpace = SHEET_SPACE + (isSheetExpanded ? EXPANDED_SHEET_EXTRA : 0)
+  const targetY = (snapshot.viewportHeight - sheetSpace) / 2 + FOCUS_Y_OFFSET - snapshot.panY
+  return {
+    x: targetX - origin.left + offsetX,
+    y: targetY - origin.top,
+    scale: Math.min(FOCUS_MAX_WIDTH / size.width, FOCUS_MAX_HEIGHT / size.height),
+  }
+}
+
+/**
  * Calcula os transforms de cada item para o estado de foco.
  * @param snapshot Foto do momento do clique: posição do pan, tamanho da área visível e do item.
  * @param positions Posição (centro) de cada item no mural, por id.
@@ -15,22 +33,12 @@ const PUSH_DISTANCE = 720 // quanto os outros itens se afastam (px), o suficient
  */
 export function getFocusTransforms(focusedId, snapshot, positions, isSheetExpanded = false) {
   const origin = positions[focusedId]
-  const targetX = snapshot.viewportWidth / 2 - snapshot.panX
-  const sheetSpace = SHEET_SPACE + (isSheetExpanded ? EXPANDED_SHEET_EXTRA : 0)
-  const targetY = (snapshot.viewportHeight - sheetSpace) / 2 + FOCUS_Y_OFFSET - snapshot.panY
-  const scale = Math.min(
-    FOCUS_MAX_WIDTH / snapshot.itemWidth,
-    FOCUS_MAX_HEIGHT / snapshot.itemHeight,
-  )
+  const size = { width: snapshot.itemWidth, height: snapshot.itemHeight }
 
   const transforms = {}
   for (const [id, position] of Object.entries(positions)) {
     if (id === focusedId) {
-      transforms[id] = {
-        x: targetX - origin.left,
-        y: targetY - origin.top,
-        scale,
-      }
+      transforms[id] = getCenterTransform(origin, snapshot, size, isSheetExpanded)
       continue
     }
     // empurra para longe do item em foco, na direção em que cada um já está
