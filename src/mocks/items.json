@@ -1,82 +1,62 @@
 [
   {
-    "id": "balde-de-cerveja",
-    "name": "Balde de cerveja",
-    "price": 60,
-    "image": "/images/items/balde-de-cerveja.png"
+    "id": "cha-gelado-de-limao",
+    "name": "Chá gelado de limão",
+    "price": 17.9,
+    "image": "/images/items/cha-gelado-de-limao.png"
   },
   {
-    "id": "agua-mineral",
-    "name": "Água mineral",
-    "price": 6,
-    "image": "/images/items/agua-mineral.png"
+    "id": "salada-caesar",
+    "name": "Salada Caesar com frango",
+    "price": 63.9,
+    "image": "/images/items/salada-caesar.png"
   },
   {
-    "id": "batata-frita-1",
-    "name": "Porção de batata frita",
-    "price": 32,
-    "image": "/images/items/batata-frita-1.png"
+    "id": "batata-com-queijo-e-bacon",
+    "name": "Batata com queijo e bacon",
+    "price": 81.9,
+    "image": "/images/items/batata-com-queijo-e-bacon.png"
   },
   {
-    "id": "cheeseburger-1",
-    "name": "Cheeseburger",
-    "price": 38,
-    "image": "/images/items/cheeseburger-1.png"
+    "id": "costelas-barbecue",
+    "name": "Costelas ao molho barbecue",
+    "price": 154.9,
+    "image": "/images/items/costelas-barbecue.png"
   },
   {
-    "id": "pizza-de-pepperoni",
-    "name": "Pizza de pepperoni",
-    "price": 72,
-    "image": "/images/items/pizza-de-pepperoni.png"
+    "id": "suco-de-laranja-e-frutas-vermelhas",
+    "name": "Suco de laranja e frutas vermelhas",
+    "price": 17.9,
+    "image": "/images/items/suco-de-laranja-e-frutas-vermelhas.png"
   },
   {
-    "id": "refrigerante",
-    "name": "Refrigerante",
-    "price": 8,
-    "image": "/images/items/refrigerante.png"
+    "id": "frango-com-legumes",
+    "name": "Frango grelhado com legumes",
+    "price": 50.9,
+    "image": "/images/items/frango-com-legumes.png"
   },
   {
-    "id": "caipirinha",
-    "name": "Caipirinha",
-    "price": 24,
-    "image": "/images/items/caipirinha.png"
+    "id": "refrigerante-de-limao",
+    "name": "Refrigerante de limão",
+    "price": 18.9,
+    "image": "/images/items/refrigerante-de-limao.png"
   },
   {
-    "id": "tabua-de-carne",
-    "name": "Tábua de carne",
-    "price": 89,
-    "image": "/images/items/tabua-de-carne.png"
+    "id": "sobremesa-de-sorvete",
+    "name": "Sorvete com morangos e caramelo",
+    "price": 39.9,
+    "image": "/images/items/sobremesa-de-sorvete.png"
   },
   {
-    "id": "cheeseburger-2",
-    "name": "Cheeseburger",
-    "price": 38,
-    "image": "/images/items/cheeseburger-2.png"
+    "id": "cha-gelado-de-pessego",
+    "name": "Chá gelado de pêssego",
+    "price": 17.9,
+    "image": "/images/items/cha-gelado-de-pessego.png"
   },
   {
-    "id": "cerveja-long-neck",
-    "name": "Cerveja long neck",
-    "price": 12,
-    "image": "/images/items/cerveja-long-neck.png"
-  },
-  { "id": "chopp", "name": "Chopp", "price": 14, "image": "/images/items/chopp.png" },
-  {
-    "id": "espetinho-de-carne",
-    "name": "Espetinho de carne",
-    "price": 15,
-    "image": "/images/items/espetinho-de-carne.png"
-  },
-  { "id": "coxinha", "name": "Coxinha", "price": 9, "image": "/images/items/coxinha.png" },
-  {
-    "id": "refrigerante-zero",
-    "name": "Refrigerante zero",
-    "price": 8,
-    "image": "/images/items/refrigerante-zero.png"
-  },
-  {
-    "id": "batata-frita-2",
-    "name": "Porção de batata frita",
-    "price": 32,
-    "image": "/images/items/batata-frita-2.png"
+    "id": "refrigerante-de-cola",
+    "name": "Refrigerante de cola",
+    "price": 18.9,
+    "image": "/images/items/refrigerante-de-cola.png"
   }
 ]

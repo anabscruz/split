@@ -73,7 +73,14 @@ export default function ItemCanvas({ items, selectedIds, focusedId, onFocus, isS
                   aria-label={`${item.name}, ${formatCurrency(item.price)}${isSelected ? ', na sua conta' : ''}`}
                   onClick={(event) => handleItemClick(event, item.id)}
                 >
-                  <img src={item.image} alt="" className={styles.image} draggable={false} />
+                  {/* imagens exportadas em 2x: o srcSet faz serem exibidas no tamanho do Figma */}
+                  <img
+                    src={item.image}
+                    srcSet={`${item.image} 2x`}
+                    alt=""
+                    className={styles.image}
+                    draggable={false}
+                  />
                 </button>
               </div>
             </li>

@@ -84,10 +84,10 @@
   filter: drop-shadow(0 0 14px rgb(255 255 255 / 0.55));
 }
 
-/* As imagens já vêm no tamanho e inclinação do Figma: exibidas no tamanho natural. */
+/* As imagens já vêm com a inclinação do Figma, em 2x (srcSet): exibidas no tamanho do Figma. */
 .image {
   display: block;
-  max-width: 200px;
+  max-width: 220px;
   height: auto;
   pointer-events: none;
 }
