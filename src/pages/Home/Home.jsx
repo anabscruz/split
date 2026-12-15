@@ -1,15 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import addPersonIcon from '@/assets/icons/add-person.svg'
-import blobCyan from '@/assets/shapes/blob-cyan.svg'
-import circleYellow from '@/assets/shapes/circle-yellow.svg'
-import dropPurple from '@/assets/shapes/drop-purple.svg'
 import Button from '@/components/ui/Button'
 import { getBill, getUsers } from '@/services/api'
 import styles from './Home.module.css'
+import { HOME_SHAPES } from './homeShapes'
 
 export default function Home() {
   const navigate = useNavigate()
+  const screenRef = useRef(null)
   const [data, setData] = useState(null)
 
   useEffect(() => {
@@ -22,33 +21,69 @@ export default function Home() {
     }
   }, [])
 
+  // "Ler nota": guarda onde está cada elemento para a tela de leitura continuar o movimento
+  // (formas sobem como balões; título, fotos e botão de pessoas vão para o lugar final)
+  function goToReading() {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reducedMotion) {
+      navigate('/leitura')
+      return
+    }
+    navigate('/leitura', { state: { intro: { data, ...measureLayout(screenRef.current) } } })
+  }
+
   return (
     <div className={styles.page}>
-      <main className={styles.screen} aria-busy={!data}>
+      <main ref={screenRef} className={styles.screen} aria-busy={!data}>
         {/* Formas decorativas */}
-        <img src={circleYellow} alt="" className={`${styles.shape} ${styles.circle}`} />
-        <img src={blobCyan} alt="" className={`${styles.shape} ${styles.blob}`} />
-        <img src={dropPurple} alt="" className={`${styles.shape} ${styles.drop}`} />
-        <div className={`${styles.shape} ${styles.pill}`} />
+        {HOME_SHAPES.map((shape) =>
+          shape.src ? (
+            <img
+              key={shape.id}
+              src={shape.src}
+              alt=""
+              data-shape={shape.id}
+              className={`${styles.shape} ${styles[shape.id]}`}
+            />
+          ) : (
+            <div
+              key={shape.id}
+              data-shape={shape.id}
+              className={`${styles.shape} ${styles[shape.id]}`}
+            />
+          ),
+        )}
 
         {data && (
           <div className={styles.content}>
-            <h1 className={styles.title}>{data.bill.title}</h1>
+            <h1 className={styles.title} data-flip="title">
+              {data.bill.title}
+            </h1>
 
             <div className={styles.people}>
               <ul className={styles.avatars} aria-label="Pessoas na conta">
                 {data.users.map((user) => (
                   <li key={user.id}>
-                    <img src={user.avatar} alt={user.name} className={styles.avatar} />
+                    <img
+                      src={user.avatar}
+                      alt={user.name}
+                      className={styles.avatar}
+                      data-flip={`avatar-${user.id}`}
+                    />
                   </li>
                 ))}
               </ul>
-              <button type="button" className={styles.addPerson} aria-label="Adicionar pessoa">
+              <button
+                type="button"
+                className={styles.addPerson}
+                aria-label="Adicionar pessoa"
+                data-flip="add"
+              >
                 <img src={addPersonIcon} alt="" />
               </button>
             </div>
 
-            <Button fullWidth onClick={() => navigate('/leitura')}>
+            <Button fullWidth onClick={goToReading} data-flip="cta">
               Ler nota
             </Button>
           </div>
@@ -56,4 +91,38 @@ export default function Home() {
       </main>
     </div>
   )
+}
+
+/** Posição (relativa à tela) das formas e dos elementos que continuam na tela de leitura. */
+function measureLayout(screen) {
+  const origin = screen.getBoundingClientRect()
+  const relative = (rect) => ({
+    x: rect.left - origin.left,
+    y: rect.top - origin.top,
+    w: rect.width,
+    h: rect.height,
+  })
+
+  const rects = {}
+  for (const element of screen.querySelectorAll('[data-flip]')) {
+    // no título, só a área do texto (o bloco ocupa a largura toda)
+    const range = document.createRange()
+    range.selectNodeContents(element)
+    const rect =
+      element.dataset.flip === 'title'
+        ? range.getBoundingClientRect()
+        : element.getBoundingClientRect()
+    rects[element.dataset.flip] = relative(rect)
+  }
+
+  // formas: posição de layout, sem a flutuação
+  const shapes = [...screen.querySelectorAll('[data-shape]')].map((element) => ({
+    id: element.dataset.shape,
+    x: element.offsetLeft,
+    y: element.offsetTop,
+    w: element.offsetWidth,
+    h: element.offsetHeight,
+  }))
+
+  return { rects, shapes }
 }

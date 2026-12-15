@@ -20,6 +20,8 @@
 
 /* avatares a 57px do header e a foto 60px abaixo deles, como no Figma */
 .content {
+  position: relative;
+  z-index: 1; /* acima das formas que sobem na chegada */
   flex: 1;
   min-height: 0;
   display: flex;
@@ -57,6 +59,7 @@
 }
 
 .more {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -88,4 +91,21 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* "+" do botão da home, que dá lugar ao número na chegada */
+.plusIcon {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  max-width: none;
+  opacity: 0;
+}
+
+/* ---------- Transição vinda da home ---------- */
+.ghostCta {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
 }

@@ -24,3 +24,21 @@
   z-index: 2;
   background: #000;
 }
+
+/* Entrada: a tela sobe e aparece, continuando a saída da tela de leitura (que sobe e some). */
+.screen {
+  animation: screen-enter 0.5s cubic-bezier(0.25, 1, 0.5, 1) backwards;
+}
+
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(80px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen {
+    animation: none;
+  }
+}

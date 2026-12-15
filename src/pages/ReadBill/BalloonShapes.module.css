@@ -1,0 +1,15 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.shape {
+  position: absolute;
+  max-width: none;
+  transform-origin: center;
+  will-change: transform;
+  user-select: none;
+}

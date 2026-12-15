@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import BillHeader from '@/components/ui/BillHeader'
 import BottomNav from '@/components/ui/BottomNav'
 import { getBill, getEventPeople } from '@/services/api'
@@ -11,14 +11,18 @@ import styles from './ItemSelection.module.css'
 
 export default function ItemSelection() {
   const navigate = useNavigate()
-  const [bill, setBill] = useState(null)
-  const [people, setPeople] = useState(null)
+  const location = useLocation()
+  // vindo da tela de leitura, os dados já chegam carregados (a tela abre sem pausa)
+  const [preloaded] = useState(() => location.state?.preloaded ?? null)
+  const [bill, setBill] = useState(preloaded?.bill ?? null)
+  const [people, setPeople] = useState(preloaded?.people ?? null)
   const [focusedId, setFocusedId] = useState(null)
   const [isPeopleOpen, setIsPeopleOpen] = useState(false)
   // o que está na sua conta fica num estado compartilhado com a tela de pagamento
   const { selectedIds, sharesByItem, toggleItem, toggleSharePerson } = useSplitSelection(bill)
 
   useEffect(() => {
+    if (preloaded) return
     let ignore = false
     Promise.all([getBill(), getEventPeople()]).then(([billData, peopleData]) => {
       if (ignore) return
@@ -28,7 +32,7 @@ export default function ItemSelection() {
     return () => {
       ignore = true
     }
-  }, [])
+  }, [preloaded])
 
   const openFocus = useCallback((id) => {
     setIsPeopleOpen(false)
