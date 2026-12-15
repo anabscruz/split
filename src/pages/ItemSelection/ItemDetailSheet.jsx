@@ -185,6 +185,7 @@ export default function ItemDetailSheet({
             </div>
             <CloseButton onClose={onClose} />
           </div>
+          <hr className={styles.divider} />
 
           <div className={styles.bottom}>
             {sharing}

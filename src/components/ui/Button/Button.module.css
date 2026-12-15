@@ -52,6 +52,7 @@
   border: 1px solid #7dff9b;
   background: none;
   color: #7dff9b;
+  font-size: 1rem;
 }
 
 .secondary:hover:not(:disabled) {
