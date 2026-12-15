@@ -19,7 +19,14 @@ export default function ItemSelection() {
   const [focusedId, setFocusedId] = useState(null)
   const [isPeopleOpen, setIsPeopleOpen] = useState(false)
   // o que está na sua conta fica num estado compartilhado com a tela de pagamento
-  const { selectedIds, sharesByItem, toggleItem, toggleSharePerson } = useSplitSelection(bill)
+  const {
+    selectedIds,
+    sharesByItem,
+    quantitiesByItem,
+    toggleItem,
+    setItemQuantity,
+    toggleSharePerson,
+  } = useSplitSelection(bill)
 
   useEffect(() => {
     if (preloaded) return
@@ -44,8 +51,18 @@ export default function ItemSelection() {
     setFocusedId(null)
   }, [])
 
-  function toggleFocusedItem() {
-    toggleItem(focusedId)
+  // adiciona com a quantidade escolhida; já na conta: atualiza a quantidade ou remove
+  function confirmFocusedItem(quantity) {
+    const isAdded = selectedIds.has(focusedId)
+    const addedQuantity = quantitiesByItem[focusedId] ?? 1
+    if (!isAdded) {
+      setItemQuantity(focusedId, quantity)
+      toggleItem(focusedId)
+    } else if (quantity !== addedQuantity) {
+      setItemQuantity(focusedId, quantity)
+    } else {
+      toggleItem(focusedId)
+    }
     closeFocus()
   }
 
@@ -53,8 +70,8 @@ export default function ItemSelection() {
     return <div className={styles.page} aria-busy="true" />
   }
 
-  // sua parte: couvert desde o início + cada item (valor ÷ pessoas na divisão) com a taxa de serviço
-  const myItems = getMyItems(bill.items, selectedIds, sharesByItem)
+  // sua parte: couvert (se houver) desde o início + cada item (valor ÷ pessoas na divisão) com a taxa de serviço
+  const myItems = getMyItems(bill.items, selectedIds, sharesByItem, quantitiesByItem)
   const myTotal = getMyTotals(bill.fees, myItems).total
   const focusedItem = bill.items.find((item) => item.id === focusedId)
   const goToPayment = () => navigate('/pagamento')
@@ -90,13 +107,14 @@ export default function ItemSelection() {
             key={focusedItem.id}
             item={focusedItem}
             isAdded={selectedIds.has(focusedItem.id)}
+            addedQuantity={quantitiesByItem[focusedItem.id] ?? 1}
             currentUser={people.currentUser}
             people={people.others}
             sharedWithIds={sharesByItem[focusedItem.id] ?? []}
             onTogglePerson={(personId) => toggleSharePerson(focusedId, personId)}
             isPeopleOpen={isPeopleOpen}
             onTogglePeople={() => setIsPeopleOpen((open) => !open)}
-            onConfirm={toggleFocusedItem}
+            onConfirm={confirmFocusedItem}
             onClose={closeFocus}
           />
         )}

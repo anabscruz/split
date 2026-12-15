@@ -91,3 +91,22 @@
   height: auto;
   pointer-events: none;
 }
+
+/* Item sem imagem: círculo com o nome, do tamanho aproximado de um prato. */
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 128px;
+  height: 128px;
+  padding: 16px;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 50%;
+  background: #141414;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 200;
+  line-height: 1.15;
+  text-align: center;
+}

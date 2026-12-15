@@ -1,5 +1,7 @@
 // Dados gerais da conta usada nas telas de conferência e pagamento.
-// Os itens consumidos ficam em ./items.json.
+// Os itens consumidos ficam em ./items.json: um por produto, com a quantidade da nota
+// e o valor unitário. Ao adicionar, cada pessoa escolhe quantas unidades consumiu.
+// Subtotal: R$ 519,80 em 12 unidades.
 export const bill = {
   id: 'happy-hour',
   title: 'Happy hour da firma',
@@ -7,11 +9,13 @@ export const bill = {
   // pessoas no evento que ainda não entraram no app (o "+5" ao lado dos avatares)
   guestsWithoutApp: 5,
   // itens que já estariam na sua conta ao abrir a conferência, por exemplo:
-  // { itemId: 'batata-com-queijo-e-bacon', sharedWith: ['u1', 'u2'] }
-  // Vazio: sua parte começa só com o couvert.
+  // { itemId: 'fries', sharedWith: ['u1', 'u2'] }
+  // { itemId: 'cha-de-limao', quantity: 2 }
+  // Vazio: sua parte começa em R$ 0.
   initialSelection: [],
+  // sua parte = seu consumo + taxas
   fees: {
-    coverCharge: 15, // couvert artístico, por pessoa
-    serviceRate: 0.1, // taxa de serviço sobre o consumo
+    coverCharge: 0, // couvert artístico, por pessoa (0 = sem couvert)
+    serviceRate: 0.12, // taxa de serviço sobre o consumo
   },
 }

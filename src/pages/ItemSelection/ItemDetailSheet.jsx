@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import addPersonIcon from '@/assets/icons/add-person.svg'
 import checkIcon from '@/assets/icons/check.svg'
 import closeIcon from '@/assets/icons/close-small.svg'
@@ -12,10 +12,12 @@ import styles from './ItemDetailSheet.module.css'
  * O botão "+" abre a lista das outras pessoas do evento; o card cresce para cima.
  * Tocar numa pessoa da lista inclui (ou tira) ela da divisão do item. Na lista, as pessoas
  * incluídas ficam sempre no início, na ordem em que foram escolhidas.
+ * Se a nota tem mais de uma unidade do item, dá para escolher quantas você consumiu.
  */
 export default function ItemDetailSheet({
   item,
   isAdded,
+  addedQuantity = 1,
   currentUser,
   people,
   sharedWithIds,
@@ -26,6 +28,13 @@ export default function ItemDetailSheet({
   onClose,
 }) {
   const sheetRef = useRef(null)
+  const [quantity, setQuantity] = useState(addedQuantity)
+  const hasUnits = item.quantity > 1
+  const confirmLabel = !isAdded
+    ? 'Adicionar à conta'
+    : quantity !== addedQuantity
+      ? 'Atualizar conta'
+      : 'Remover da conta'
   const sharedWith = sharedWithIds
     .map((id) => people.find((person) => person.id === id))
     .filter(Boolean)
@@ -58,7 +67,11 @@ export default function ItemDetailSheet({
           <h2 id="item-detail-title" className={styles.name}>
             {item.name}
           </h2>
-          <p className={styles.price}>{formatCurrency(item.price)}</p>
+          <p className={styles.price}>
+            {hasUnits
+              ? `${formatCurrency(item.price)} cada · ${item.quantity} na nota`
+              : formatCurrency(item.price)}
+          </p>
         </div>
         <button
           type="button"
@@ -95,6 +108,36 @@ export default function ItemDetailSheet({
           >
             <img src={addPersonIcon} alt="" />
           </button>
+
+          {hasUnits && (
+            <div
+              className={styles.stepper}
+              role="group"
+              aria-label="Quantas unidades você consumiu"
+            >
+              <button
+                type="button"
+                className={styles.stepButton}
+                onClick={() => setQuantity((value) => value - 1)}
+                disabled={quantity <= 1}
+                aria-label="Diminuir quantidade"
+              >
+                −
+              </button>
+              <output className={styles.quantity} aria-live="polite">
+                {quantity}
+              </output>
+              <button
+                type="button"
+                className={styles.stepButton}
+                onClick={() => setQuantity((value) => value + 1)}
+                disabled={quantity >= item.quantity}
+                aria-label="Aumentar quantidade"
+              >
+                +
+              </button>
+            </div>
+          )}
         </div>
 
         {/* A lista abre com a altura crescendo aos poucos (grid 0fr → 1fr). */}
@@ -132,8 +175,8 @@ export default function ItemDetailSheet({
           </div>
         </div>
 
-        <Button fullWidth className={styles.confirm} onClick={onConfirm}>
-          {isAdded ? 'Remover da conta' : 'Adicionar à conta'}
+        <Button fullWidth className={styles.confirm} onClick={() => onConfirm(quantity)}>
+          {confirmLabel}
         </Button>
       </div>
     </section>

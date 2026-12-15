@@ -16,7 +16,7 @@ export default function Payment() {
   const [bill, setBill] = useState(null)
   const [people, setPeople] = useState(null)
   const [openHelpId, setOpenHelpId] = useState(null)
-  const { selectedIds, sharesByItem } = useSplitSelection(bill)
+  const { selectedIds, sharesByItem, quantitiesByItem } = useSplitSelection(bill)
 
   useEffect(() => {
     let ignore = false
@@ -34,7 +34,7 @@ export default function Payment() {
     return <div className={styles.page} aria-busy="true" />
   }
 
-  const myItems = getMyItems(bill.items, selectedIds, sharesByItem)
+  const myItems = getMyItems(bill.items, selectedIds, sharesByItem, quantitiesByItem)
   const { consumption, feeLines: fees, feesTotal, total } = getMyTotals(bill.fees, myItems)
 
   const nameOf = (personId) =>
@@ -59,6 +59,7 @@ export default function Payment() {
               return (
                 <div key={item.id} className={styles.row}>
                   <dt className={styles.itemName}>
+                    {item.myQuantity > 1 && `${item.myQuantity}× `}
                     {item.name}
                     {isShared && (
                       <button
@@ -75,7 +76,7 @@ export default function Payment() {
                   <dd>{formatCurrency(item.myShare)}</dd>
                   {isShared && isHelpOpen && (
                     <p className={styles.helpText} role="note">
-                      {formatCurrency(item.price)} dividido entre você,{' '}
+                      {formatCurrency(item.amount)} dividido entre você,{' '}
                       {item.sharedWith.map(nameOf).join(' e ')}
                     </p>
                   )}

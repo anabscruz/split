@@ -1,62 +1,72 @@
 [
   {
-    "id": "cha-gelado-de-limao",
-    "name": "Chá gelado de limão",
+    "id": "cha-de-limao",
+    "name": "Chá de limão",
+    "quantity": 2,
     "price": 17.9,
     "image": "/images/items/cha-gelado-de-limao.png"
   },
   {
-    "id": "salada-caesar",
-    "name": "Salada Caesar com frango",
-    "price": 63.9,
-    "image": "/images/items/salada-caesar.png"
-  },
-  {
-    "id": "batata-com-queijo-e-bacon",
-    "name": "Batata com queijo e bacon",
-    "price": 81.9,
-    "image": "/images/items/batata-com-queijo-e-bacon.png"
-  },
-  {
-    "id": "costelas-barbecue",
-    "name": "Costelas ao molho barbecue",
+    "id": "jr-f2-board",
+    "name": "JR F2 Board",
+    "quantity": 1,
     "price": 154.9,
     "image": "/images/items/costelas-barbecue.png"
   },
   {
-    "id": "suco-de-laranja-e-frutas-vermelhas",
-    "name": "Suco de laranja e frutas vermelhas",
-    "price": 17.9,
-    "image": "/images/items/suco-de-laranja-e-frutas-vermelhas.png"
+    "id": "coca-cola-zero",
+    "name": "Coca-Cola Zero",
+    "quantity": 2,
+    "price": 18.9,
+    "image": "/images/items/refrigerante-de-cola.png"
   },
   {
-    "id": "frango-com-legumes",
-    "name": "Frango grelhado com legumes",
-    "price": 50.9,
-    "image": "/images/items/frango-com-legumes.png"
+    "id": "chicken-salad",
+    "name": "Chicken Salad",
+    "quantity": 1,
+    "price": 63.9,
+    "image": "/images/items/salada-caesar.png"
   },
   {
-    "id": "refrigerante-de-limao",
-    "name": "Refrigerante de limão",
+    "id": "fries",
+    "name": "Fries (batatas fritas)",
+    "quantity": 1,
+    "price": 81.9,
+    "image": "/images/items/batata-com-queijo-e-bacon.png"
+  },
+  {
+    "id": "sprite",
+    "name": "Sprite",
+    "quantity": 1,
     "price": 18.9,
     "image": "/images/items/refrigerante-de-limao.png"
   },
   {
-    "id": "sobremesa-de-sorvete",
-    "name": "Sorvete com morangos e caramelo",
-    "price": 39.9,
-    "image": "/images/items/sobremesa-de-sorvete.png"
+    "id": "kids-chicken",
+    "name": "Kids Chicken",
+    "quantity": 1,
+    "price": 50.9,
+    "image": "/images/items/frango-com-legumes.png"
   },
   {
-    "id": "cha-gelado-de-pessego",
-    "name": "Chá gelado de pêssego",
+    "id": "cha-de-pessego",
+    "name": "Chá de pêssego",
+    "quantity": 1,
     "price": 17.9,
     "image": "/images/items/cha-gelado-de-pessego.png"
   },
   {
-    "id": "refrigerante-de-cola",
-    "name": "Refrigerante de cola",
-    "price": 18.9,
-    "image": "/images/items/refrigerante-de-cola.png"
+    "id": "laramora",
+    "name": "Laramora",
+    "quantity": 1,
+    "price": 17.9,
+    "image": "/images/items/suco-de-laranja-e-frutas-vermelhas.png"
+  },
+  {
+    "id": "oblivion-prc",
+    "name": "Oblivion PRC",
+    "quantity": 1,
+    "price": 39.9,
+    "image": "/images/items/sobremesa-de-sorvete.png"
   }
 ]

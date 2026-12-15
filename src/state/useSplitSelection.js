@@ -6,7 +6,11 @@ function seedFrom(bill) {
     selectedIds: new Set(bill.initialSelection.map((entry) => entry.itemId)),
     // { [itemId]: [personId, ...] }, na ordem em que foram adicionadas
     sharesByItem: Object.fromEntries(
-      bill.initialSelection.map((entry) => [entry.itemId, entry.sharedWith]),
+      bill.initialSelection.map((entry) => [entry.itemId, entry.sharedWith ?? []]),
+    ),
+    // { [itemId]: unidades que você consumiu } (sem entrada = 1)
+    quantitiesByItem: Object.fromEntries(
+      bill.initialSelection.map((entry) => [entry.itemId, entry.quantity ?? 1]),
     ),
   }
 }
@@ -45,11 +49,22 @@ export default function useSplitSelection(bill) {
     [update],
   )
 
+  const setItemQuantity = useCallback(
+    (itemId, quantity) =>
+      update((prev) => ({
+        ...prev,
+        quantitiesByItem: { ...prev.quantitiesByItem, [itemId]: quantity },
+      })),
+    [update],
+  )
+
   const current = selection ?? (bill ? seedFrom(bill) : null)
   return {
     selectedIds: current?.selectedIds ?? new Set(),
     sharesByItem: current?.sharesByItem ?? {},
+    quantitiesByItem: current?.quantitiesByItem ?? {},
     toggleItem,
+    setItemQuantity,
     toggleSharePerson,
   }
 }

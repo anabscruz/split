@@ -70,17 +70,24 @@ export default function ItemCanvas({ items, selectedIds, focusedId, onFocus, isS
                   type="button"
                   className={styles.item}
                   data-selected={isSelected && !isFocused}
-                  aria-label={`${item.name}, ${formatCurrency(item.price)}${isSelected ? ', na sua conta' : ''}`}
+                  aria-label={`${item.name}, ${item.quantity > 1 ? `${item.quantity} unidades, ${formatCurrency(item.price)} cada` : formatCurrency(item.price)}${isSelected ? ', na sua conta' : ''}`}
                   onClick={(event) => handleItemClick(event, item.id)}
                 >
-                  {/* imagens exportadas em 2x: o srcSet faz serem exibidas no tamanho do Figma */}
-                  <img
-                    src={item.image}
-                    srcSet={`${item.image} 2x`}
-                    alt=""
-                    className={styles.image}
-                    draggable={false}
-                  />
+                  {item.image ? (
+                    // imagens exportadas em 2x: o srcSet faz serem exibidas no tamanho do Figma
+                    <img
+                      src={item.image}
+                      srcSet={`${item.image} 2x`}
+                      alt=""
+                      className={styles.image}
+                      draggable={false}
+                    />
+                  ) : (
+                    // item ainda sem imagem: um círculo com o nome
+                    <span className={styles.placeholder} aria-hidden="true">
+                      {item.name}
+                    </span>
+                  )}
                 </button>
               </div>
             </li>
