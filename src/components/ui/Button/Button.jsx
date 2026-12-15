@@ -6,7 +6,8 @@ import styles from './Button.module.css'
  *
  * @param {'primary' | 'secondary' | 'outline'} [variant] primary: verde; secondary: contorno verde;
  *   outline: contorno branco sobre preto.
- * @param {'lg' | 'md'} [size] lg: 51px de altura (ações principais); md: 42px (navegação do rodapé).
+ * @param {'lg' | 'md' | 'sm'} [size] lg: 51px de altura (ações principais); md: 42px (navegação do rodapé);
+ *   sm: 35px, texto 16px.
  * @param {string} [icon] Ícone depois do texto (ou sozinho, sem texto — aí informe aria-label).
  * @param {boolean} [fullWidth] Ocupa toda a largura disponível.
  */

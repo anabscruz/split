@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router'
 import addPersonIcon from '@/assets/icons/add-person.svg'
 import Button from '@/components/ui/Button'
 import { getBill, getUsers } from '@/services/api'
+import { formatCurrency } from '@/utils/formatCurrency'
+import { getBillTotal } from '@/utils/myBill'
 import styles from './Home.module.css'
 import { HOME_SHAPES } from './homeShapes'
 
@@ -56,9 +58,14 @@ export default function Home() {
 
         {data && (
           <div className={styles.content}>
-            <h1 className={styles.title} data-flip="title">
-              {data.bill.title}
-            </h1>
+            <div className={styles.heading}>
+              <h1 className={styles.title} data-flip="title">
+                {data.bill.title}
+              </h1>
+              <p className={styles.total}>
+                Valor da conta: {formatCurrency(getBillTotal(data.bill))}
+              </p>
+            </div>
 
             <div className={styles.people}>
               <ul className={styles.avatars} aria-label="Pessoas na conta">
@@ -83,8 +90,8 @@ export default function Home() {
               </button>
             </div>
 
-            <Button fullWidth onClick={goToReading} data-flip="cta">
-              Ler nota
+            <Button size="sm" className={styles.cta} onClick={goToReading} data-flip="cta">
+              Calcular minha parte
             </Button>
           </div>
         )}

@@ -71,6 +71,14 @@
   padding: 6px 17px 6px 24px;
 }
 
+/* compacto, texto 16px (ex.: "Calcular minha parte" na home) */
+.sm {
+  height: 35px;
+  padding: 8px 24px;
+  font-size: 16px;
+  letter-spacing: 0.64px;
+}
+
 .fullWidth {
   width: 100%;
 }

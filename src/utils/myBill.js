@@ -22,6 +22,12 @@ export function getMyItems(items, selectedIds, sharesByItem, quantitiesByItem = 
     })
 }
 
+/** Valor total da nota: todos os itens + taxa de serviço (sem couvert, que é por pessoa). */
+export function getBillTotal(bill) {
+  const consumption = bill.items.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  return consumption * (1 + bill.fees.serviceRate)
+}
+
 export function sumShares(myItems) {
   return myItems.reduce((sum, item) => sum + item.myShare, 0)
 }

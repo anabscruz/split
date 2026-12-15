@@ -72,22 +72,36 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 24px;
   width: 256px; /* centralizado na tela, como no Figma */
 }
 
-.title {
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
   text-align: center;
-  font-size: 32px;
-  font-weight: 200;
   line-height: normal;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 400;
   white-space: nowrap;
+}
+
+.total {
+  font-size: 16px;
+  font-weight: 200;
 }
 
 .people {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 191px;
 }
 
 .avatars {
@@ -121,16 +135,16 @@
 
 .avatar {
   display: block;
-  width: 50px;
-  height: 50px;
+  width: 40px;
+  height: 40px;
   border: 1px solid #fff;
   border-radius: 50%;
   object-fit: cover;
 }
 
 .addPerson {
-  width: 50px;
-  height: 50px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: none;
   border-radius: 50%;
@@ -140,6 +154,12 @@
 
 .addPerson img {
   display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cta {
+  align-self: center;
 }
 
 .addPerson:focus-visible {

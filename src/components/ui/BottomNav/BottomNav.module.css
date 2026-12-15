@@ -1,8 +1,8 @@
 .nav {
   position: absolute;
-  left: 18px;
+  left: var(--left-inset, 18px);
   right: var(--right-inset, 29px);
-  bottom: 24px;
+  bottom: var(--bottom-inset, 24px);
   z-index: 2;
   display: flex;
   justify-content: space-between;

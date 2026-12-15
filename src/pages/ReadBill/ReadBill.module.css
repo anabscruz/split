@@ -18,7 +18,7 @@
   font-family: var(--font-display);
 }
 
-/* avatares a 57px do header e a foto 60px abaixo deles, como no Figma */
+/* avatares a 32px do header, a foto 40px abaixo deles e 32px acima da navegação, como no Figma */
 .content {
   position: relative;
   z-index: 1; /* acima das formas que sobem na chegada */
@@ -27,8 +27,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 60px;
-  padding: 57px 24px 98px; /* embaixo: espaço para a navegação */
+  gap: 40px;
+  padding: 32px 24px 138px; /* embaixo: navegação (32 + 42px) + 32px */
 }
 
 /* ---------- Pessoas ---------- */
@@ -74,11 +74,11 @@
 }
 
 /* ---------- Foto da nota ---------- */
+/* ocupa toda a altura livre entre as fotos e a navegação */
 .photo {
-  width: 323px;
+  flex: 1;
+  width: 324px;
   max-width: 100%;
-  max-height: 100%;
-  aspect-ratio: 323 / 488;
   min-height: 0;
   margin: 0;
   border: 1px solid #7dff9b;

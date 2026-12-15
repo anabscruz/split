@@ -4,7 +4,7 @@
 // Subtotal: R$ 519,80 em 12 unidades.
 export const bill = {
   id: 'happy-hour',
-  title: 'Happy hour da firma',
+  title: 'Almoço em família',
   progress: 0.37,
   // pessoas no evento que ainda não entraram no app (o "+5" ao lado dos avatares)
   guestsWithoutApp: 5,

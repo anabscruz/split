@@ -134,7 +134,9 @@ export default function ReadBill() {
           onBack={() => navigate('/')}
           nextLabel="Ler nota"
           onNext={goToReview}
-          rightInset={17}
+          leftInset={24}
+          rightInset={24}
+          bottomInset={32}
         />
 
         {/* o botão da home sobe junto com as formas e some */}
@@ -146,8 +148,8 @@ export default function ReadBill() {
             aria-hidden="true"
             inert
           >
-            <Button fullWidth tabIndex={-1}>
-              Ler nota
+            <Button size="sm" fullWidth tabIndex={-1}>
+              Calcular minha parte
             </Button>
           </div>
         )}
