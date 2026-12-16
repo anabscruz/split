@@ -18,6 +18,15 @@ export const bill = {
   // { itemId: 'cha-de-limao', quantity: 2 }
   // Vazio: sua parte começa em R$ 0.
   initialSelection: [],
+  // o que as outras pessoas estão fazendo nos itens agora, na conferência:
+  // - editingBy: alguém está com o item aberto ("Bruna está editando");
+  // - ownerIds: o item já está na conta dessas pessoas.
+  // Em ambos os casos o item fica esmaecido e você não consegue abri-lo.
+  othersActivity: [
+    { itemId: 'kids-chicken', editingBy: 'u2' },
+    { itemId: 'jr-f2-board', ownerIds: ['u1'] },
+    { itemId: 'sprite', ownerIds: ['u4'] },
+  ],
   // sua parte = seu consumo + taxas
   fees: {
     coverCharge: 0, // couvert artístico, por pessoa (0 = sem couvert)

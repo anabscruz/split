@@ -56,6 +56,7 @@
 /* Flutuação leve e contínua (ver styles/motion.module.css). */
 .float {
   composes: float from '../../styles/motion.module.css';
+  position: relative; /* referência da tag */
 }
 
 .item {
@@ -74,7 +75,8 @@
   cursor: pointer;
 }
 
-.viewport:not([data-dragging='true'], [data-focusing='true']) .item:hover {
+.viewport:not([data-dragging='true'], [data-focusing='true'])
+  .item:not([data-disabled='true']):hover {
   transform: scale(1.04);
 }
 
@@ -84,9 +86,65 @@
   border-radius: 8px;
 }
 
-.item[data-selected='true'] {
-  transform: scale(1.08);
-  filter: drop-shadow(0 0 14px rgb(255 255 255 / 0.55));
+/* item de outra pessoa (ou que alguém está editando): esmaecido e sem ação */
+.item[data-disabled='true'] {
+  opacity: 0.75;
+}
+
+.viewport:not([data-dragging='true'], [data-focusing='true']) .item[data-disabled='true'] {
+  cursor: not-allowed;
+}
+
+/* Tag de quem está editando ou de quem é o item: na base da foto, um pouco para fora. */
+.tag {
+  position: absolute;
+  left: 24px;
+  bottom: -16px;
+  display: flex;
+  /* largura do conteúdo: sem isso a tag fica limitada à largura da foto e o texto estoura */
+  width: max-content;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #000;
+  border-radius: 50px;
+  background: #2b2b2b;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 200;
+  line-height: normal;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: tag-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: opacity 0.2s ease;
+}
+
+/* no item em foco, o card de detalhes já mostra tudo */
+.tag[data-hidden='true'] {
+  opacity: 0;
+}
+
+.tagAvatar {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+@keyframes tag-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag {
+    animation: none;
+  }
 }
 
 /* As imagens já vêm com a inclinação do Figma, em 2x (srcSet): exibidas no tamanho do Figma. */

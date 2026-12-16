@@ -7,6 +7,7 @@ import useSplitSelection from '@/state/useSplitSelection'
 import { getMyItems, getMyTotals } from '@/utils/myBill'
 import ItemCanvas from './ItemCanvas'
 import ItemDetailSheet from './ItemDetailSheet'
+import { getItemTags } from './itemTags'
 import styles from './ItemSelection.module.css'
 
 export default function ItemSelection() {
@@ -92,6 +93,14 @@ export default function ItemSelection() {
   const myItems = getMyItems(bill.items, selectedIds, sharesByItem, quantitiesByItem)
   const myTotal = getMyTotals(bill.fees, myItems).total
   const focusedItem = bill.items.find((item) => item.id === focusedId)
+  // tags sobre os itens: quem está editando ou de quem o item já é
+  const tags = getItemTags({
+    items: bill.items,
+    othersActivity: bill.othersActivity,
+    selectedIds,
+    sharesByItem,
+    people,
+  })
   const exitingItem =
     sheetSwap?.exitingId && sheetSwap.exitingId !== focusedId
       ? bill.items.find((item) => item.id === sheetSwap.exitingId)
@@ -119,7 +128,7 @@ export default function ItemSelection() {
 
         <ItemCanvas
           items={bill.items}
-          selectedIds={selectedIds}
+          tags={tags}
           focusedId={focusedId}
           onFocus={openFocus}
           onNavigate={swipeToItem}

@@ -14,10 +14,12 @@ const SWIPE_VELOCITY = 0.5 // px/ms: um arremesso rápido também troca
  * Tocar num item coloca ele em foco: ele vai para o centro e os demais se afastam.
  * Com um item em foco, arrastar para o lado (ou usar as setas do teclado) passa para o
  * item vizinho: o atual sai por um lado e o próximo entra pelo outro.
+ * Cada item pode ter uma tag (quem está editando ou de quem ele é); itens de outras
+ * pessoas ficam esmaecidos, não abrem e são pulados na navegação.
  */
 export default function ItemCanvas({
   items,
-  selectedIds,
+  tags,
   focusedId,
   onFocus,
   onNavigate,
@@ -83,8 +85,11 @@ export default function ItemCanvas({
 
   /** Passa para o item seguinte (step 1) ou anterior (step -1), em ciclo. */
   function goToNeighbor(step) {
-    const index = items.findIndex((item) => item.id === focusedId)
-    const nextId = items[(index + step + items.length) % items.length].id
+    // só os itens que você pode abrir (os de outras pessoas ficam de fora)
+    const available = items.filter((item) => !tags[item.id]?.disabled || item.id === focusedId)
+    const index = available.findIndex((item) => item.id === focusedId)
+    const nextId = available[(index + step + available.length) % available.length].id
+    if (nextId === focusedId) return
     const distance = snapshot.viewportWidth * 1.1
     const size = measure(nextId)
     setExiting({ id: focusedId, offsetX: -step * distance, size: measure(focusedId) })
@@ -185,7 +190,9 @@ export default function ItemCanvas({
     >
       <ul ref={contentRef} className={styles.world} style={worldSize}>
         {items.map((item, index) => {
-          const isSelected = selectedIds.has(item.id)
+          const tag = tags[item.id]
+          const isSelected = tag && !tag.disabled
+          const isDisabled = !!tag?.disabled
           const isFocused = item.id === focusedId
           const isHidden = isFocusing && !isFocused
           const isDragged = isFocused && isDragging
@@ -212,8 +219,10 @@ export default function ItemCanvas({
                   type="button"
                   className={styles.item}
                   data-selected={isSelected && !isFocused}
-                  aria-label={`${item.name}, ${item.quantity > 1 ? `${item.quantity} unidades, ${formatCurrency(item.price)} cada` : formatCurrency(item.price)}${isSelected ? ', na sua conta' : ''}`}
-                  onClick={(event) => handleItemClick(event, item.id)}
+                  data-disabled={isDisabled}
+                  aria-disabled={isDisabled || undefined}
+                  aria-label={`${item.name}, ${item.quantity > 1 ? `${item.quantity} unidades, ${formatCurrency(item.price)} cada` : formatCurrency(item.price)}${tag ? `, ${tag.description}` : ''}`}
+                  onClick={(event) => !isDisabled && handleItemClick(event, item.id)}
                 >
                   {item.image ? (
                     // imagens exportadas em 2x: o srcSet faz serem exibidas no tamanho do Figma
@@ -231,6 +240,12 @@ export default function ItemCanvas({
                     </span>
                   )}
                 </button>
+                {tag && (
+                  <span className={styles.tag} data-hidden={isFocused} aria-hidden="true">
+                    <img src={tag.avatar} alt="" className={styles.tagAvatar} />
+                    {tag.label}
+                  </span>
+                )}
               </div>
             </li>
           )
