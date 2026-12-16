@@ -1,7 +1,7 @@
 .nav {
   position: absolute;
-  left: var(--left-inset, 18px);
-  right: var(--right-inset, 29px);
+  left: var(--left-inset, 24px);
+  right: var(--right-inset, 24px);
   bottom: var(--bottom-inset, 24px);
   z-index: 2;
   display: flex;

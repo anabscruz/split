@@ -4,8 +4,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 76px;
-  padding: 28px 29px 24px 24px;
+  height: 80px;
+  padding: 0 24px;
   font-family: var(--font-display);
   font-size: 20px;
   font-weight: 200;

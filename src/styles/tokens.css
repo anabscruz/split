@@ -9,6 +9,8 @@
   --color-text: #1c1b29;
   --color-text-muted: #6b6a7d;
   --color-border: #e4e3ee;
+  /* cor de estado (notificação/alerta): separada do coral #ff8c7d, que é cor de pessoa */
+  --color-notification: #ff3b30;
 
   /* Tipografia */
   --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

@@ -130,14 +130,7 @@ export default function ReadBill() {
           </figure>
         </main>
 
-        <BottomNav
-          onBack={() => navigate('/')}
-          nextLabel="Ler nota"
-          onNext={goToReview}
-          leftInset={24}
-          rightInset={24}
-          bottomInset={32}
-        />
+        <BottomNav onBack={() => navigate('/')} nextLabel="Ler nota" onNext={goToReview} />
 
         {/* o botão da home sobe junto com as formas e some */}
         {ghostCta && ctaRect && (

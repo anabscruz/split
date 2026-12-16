@@ -18,7 +18,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #ff8c7d;
+  background: var(--color-notification);
   box-shadow: 0 0 0 1.5px #000;
 }
 
@@ -34,7 +34,7 @@
   width: 100%;
   max-width: 402px;
   margin: 0 auto;
-  padding-bottom: 62px;
+  padding-bottom: 64px;
   background: #000;
   color: #fff;
   font-family: var(--font-display);
@@ -109,7 +109,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   padding: 16px 0;
   border: none;
@@ -130,7 +130,7 @@
   width: 24px;
   height: 24px;
   border-radius: 50px;
-  background: #ff8c7d;
+  background: var(--color-notification);
   color: #000;
   font-size: 16px;
   font-weight: 400;

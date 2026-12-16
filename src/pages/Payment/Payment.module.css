@@ -23,10 +23,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* no Figma: 73px entre a última linha de um bloco e o título do próximo (16 + 41 + 16) */
-  gap: 41px;
-  /* 33px abaixo do header; embaixo, espaço para a navegação fixa não cobrir a lista */
-  padding: 33px 24px 90px;
+  /* 72px entre a última linha de um bloco e o título do próximo (16 + 40 + 16) */
+  gap: 40px;
+  /* 32px abaixo do header; embaixo, espaço para a navegação fixa não cobrir a lista */
+  padding: 32px 24px 96px;
 }
 
 .section {

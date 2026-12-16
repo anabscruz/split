@@ -16,8 +16,8 @@ export default function BottomNav({
   nextLabel,
   onNext,
   hidden = false,
-  rightInset = 29,
-  leftInset = 18,
+  rightInset = 24,
+  leftInset = 24,
   bottomInset = 24,
 }) {
   return (

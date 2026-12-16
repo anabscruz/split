@@ -18,7 +18,7 @@
 
 .summary {
   position: absolute;
-  top: 278px;
+  top: 280px;
   left: 0;
   right: 0;
   z-index: 1;
@@ -48,10 +48,10 @@
 .totals {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
   width: 100%;
   margin: 0;
-  padding: 0 44px 0 44px;
+  padding: 0 24px;
   font-family: 'Inter Variable', sans-serif;
   font-size: 20px;
   font-weight: 400;

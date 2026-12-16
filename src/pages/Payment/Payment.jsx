@@ -100,7 +100,6 @@ export default function Payment() {
           onBack={() => navigate('/conferencia')}
           nextLabel={`Pagar ${formatCurrency(total)}`}
           onNext={() => navigate('/pago')}
-          rightInset={17}
         />
       </div>
     </div>
