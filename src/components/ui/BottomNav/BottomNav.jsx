@@ -5,6 +5,7 @@ import styles from './BottomNav.module.css'
 
 /**
  * Navegação fixa no rodapé: seta de voltar à esquerda e botão verde de avançar à direita.
+ * Sem nextLabel, mostra só a seta de voltar.
  * @param {boolean} [hidden] Esconde com animação (e tira do foco do teclado).
  * @param {number} [rightInset] Distância do botão verde até a borda direita, em px.
  * @param {number} [leftInset] Distância da seta de voltar até a borda esquerda, em px.
@@ -38,9 +39,11 @@ export default function BottomNav({
         onClick={onBack}
         aria-label={backLabel}
       />
-      <Button size="md" icon={arrowRight} onClick={onNext}>
-        {nextLabel}
-      </Button>
+      {nextLabel && (
+        <Button size="md" icon={arrowRight} onClick={onNext}>
+          {nextLabel}
+        </Button>
+      )}
     </nav>
   )
 }

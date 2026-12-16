@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import helpIcon from '@/assets/icons/help.svg'
 import BillHeader from '@/components/ui/BillHeader'
 import BottomNav from '@/components/ui/BottomNav'
+import Button from '@/components/ui/Button'
 import { getBill, getEventPeople } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
 import { formatCurrency } from '@/utils/formatCurrency'
@@ -10,7 +11,13 @@ import { getMyItems, getMyTotals } from '@/utils/myBill'
 import BillSection from './BillSection'
 import styles from './Payment.module.css'
 
-/** Resumo da sua parte (consumo + taxas) antes de pagar. */
+// formas de pagamento oferecidas no fim do resumo (no protótipo, todas levam à tela de pago)
+const PAYMENT_METHODS = [
+  { id: 'pix', label: 'Pagar com Pix' },
+  { id: 'google-pay', label: 'Pagar com Google Pay' },
+]
+
+/** Resumo da sua parte (consumo + taxas) e as formas de pagamento. */
 export default function Payment() {
   const navigate = useNavigate()
   const [bill, setBill] = useState(null)
@@ -93,14 +100,19 @@ export default function Payment() {
               </div>
             ))}
           </BillSection>
+
+          <ul className={styles.methods} aria-label={`Pagar ${formatCurrency(total)}`}>
+            {PAYMENT_METHODS.map((method) => (
+              <li key={method.id}>
+                <Button variant="secondary" fullWidth onClick={() => navigate('/pago')}>
+                  {method.label}
+                </Button>
+              </li>
+            ))}
+          </ul>
         </main>
 
-        <BottomNav
-          backLabel="Voltar e editar a divisão"
-          onBack={() => navigate('/conferencia')}
-          nextLabel={`Pagar ${formatCurrency(total)}`}
-          onNext={() => navigate('/pago')}
-        />
+        <BottomNav backLabel="Voltar e editar a divisão" onBack={() => navigate('/conferencia')} />
       </div>
     </div>
   )
