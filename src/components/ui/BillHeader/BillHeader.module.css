@@ -13,6 +13,13 @@
   color: #fff;
 }
 
+.lead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
 .title {
   font-size: inherit;
   font-weight: inherit;

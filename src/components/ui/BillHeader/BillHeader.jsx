@@ -1,11 +1,12 @@
 import chevronRight from '@/assets/icons/chevron-right.svg'
+import MenuButton from '@/components/ui/MenuButton'
 import RollingNumber from '@/components/ui/RollingNumber'
 import { formatCurrency } from '@/utils/formatCurrency'
 import styles from './BillHeader.module.css'
 
 /**
- * Header das telas da conta: nome do evento, sua parte e, na borda de baixo,
- * o progresso da divisão.
+ * Header das telas da conta: menu, nome do evento, sua parte e, na borda de
+ * baixo, o progresso da divisão.
  * @param {number} [amount] Sua parte. Sem ele, o header mostra só o nome e o progresso.
  * @param {() => void} [onAmountClick] Se informado, o valor vira um botão (com a seta).
  */
@@ -19,7 +20,10 @@ export default function BillHeader({ title, amount, progress, onAmountClick }) {
 
   return (
     <header className={styles.header}>
-      <h1 className={styles.title}>{title}</h1>
+      <div className={styles.lead}>
+        <MenuButton />
+        <h1 className={styles.title}>{title}</h1>
+      </div>
       {amount === undefined ? null : onAmountClick ? (
         <button
           type="button"
