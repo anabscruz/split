@@ -6,6 +6,7 @@ import styles from './BillHeader.module.css'
 /**
  * Header das telas da conta: nome do evento, sua parte e, na borda de baixo,
  * o progresso da divisão.
+ * @param {number} [amount] Sua parte. Sem ele, o header mostra só o nome e o progresso.
  * @param {() => void} [onAmountClick] Se informado, o valor vira um botão (com a seta).
  */
 export default function BillHeader({ title, amount, progress, onAmountClick }) {
@@ -19,7 +20,7 @@ export default function BillHeader({ title, amount, progress, onAmountClick }) {
   return (
     <header className={styles.header}>
       <h1 className={styles.title}>{title}</h1>
-      {onAmountClick ? (
+      {amount === undefined ? null : onAmountClick ? (
         <button
           type="button"
           className={styles.amountButton}

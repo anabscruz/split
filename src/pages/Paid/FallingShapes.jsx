@@ -17,10 +17,16 @@ const DROP_X = [0.62, 0.22, 0.82, 0.45, 0.3, 0.7]
  * Formas que caem do topo e se empilham no fundo, com física real (Matter.js).
  * Cada forma leva a foto de quem pagou e o valor; quanto maior o valor, maior a forma.
  * Dá para pegar as formas com o mouse ou o dedo, arrastar e arremessar.
+ * @param {(count: number) => void} [onDrop] Chamado a cada forma que entra, com quantas já caíram.
  */
-export default function FallingShapes({ payments }) {
+export default function FallingShapes({ payments, onDrop }) {
   const containerRef = useRef(null)
   const elementsRef = useRef([])
+  const onDropRef = useRef(onDrop)
+
+  useEffect(() => {
+    onDropRef.current = onDrop
+  }, [onDrop])
 
   useEffect(() => {
     const container = containerRef.current
@@ -89,6 +95,7 @@ export default function FallingShapes({ payments }) {
       Composite.add(engine.world, shape.body)
       shapes.push({ shape, element })
       element.hidden = false
+      onDropRef.current?.(shapes.length)
     }
 
     function loop() {

@@ -27,14 +27,12 @@ export async function getEventPeople() {
   }
 }
 
-/** Quem já pagou, quanto, e quanto ainda falta. */
+/** Quem já pagou a conta, na ordem dos pagamentos (os valores são calculados na tela /pago). */
 export async function getPaymentStatus() {
   await delay()
-  const { pending, payments } = structuredClone(paymentStatus)
+  const { payments } = structuredClone(paymentStatus)
   const people = structuredClone(users)
   return {
-    pending,
-    paid: payments.reduce((sum, payment) => sum + payment.amount, 0),
     payments: payments.map((payment) => ({
       ...payment,
       person: people.find((person) => person.id === payment.userId),

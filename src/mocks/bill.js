@@ -8,7 +8,9 @@ export const bill = {
   // a nota ainda não foi escaneada: é o primeiro acesso ao grupo, então o valor da conta
   // não é conhecido. Depois do escaneamento (true), quem entra no grupo já vê o valor na home.
   isScanned: false,
-  progress: 0.37,
+  // fração da conta já paga (a linha embaixo do header): ninguém pagou ainda.
+  // Na tela /pago ela cresce conforme as formas de quem pagou vão caindo.
+  progress: 0,
   // pessoas no evento que ainda não entraram no app (o "+5" ao lado dos avatares)
   guestsWithoutApp: 5,
   // itens que já estariam na sua conta ao abrir a conferência, por exemplo:

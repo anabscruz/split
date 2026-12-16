@@ -30,6 +30,13 @@
   pointer-events: none;
 }
 
+/* acima das formas, que caem por trás do header */
+.header {
+  position: relative;
+  z-index: 1;
+  background: #000;
+}
+
 .title {
   font-family: var(--font-display);
   font-size: 32px;

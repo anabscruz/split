@@ -1,12 +1,25 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import BillHeader from '@/components/ui/BillHeader'
 import { getBill, getPaymentStatus } from '@/services/api'
+import useSplitSelection from '@/state/useSplitSelection'
 import { formatCurrency } from '@/utils/formatCurrency'
+import { getBillTotal, getMyItems, getMyTotals } from '@/utils/myBill'
 import FallingShapes from './FallingShapes'
 import styles from './Paid.module.css'
+import { randomWeights, splitPayments } from './splitPayments'
 
-/** Acompanhamento de pagamento: quem já pagou cai na tela como uma forma colorida. */
+/**
+ * Acompanhamento de pagamento: quem já pagou cai na tela como uma forma colorida.
+ * Você é a primeira, com a sua parte; as demais pessoas completam o total da conta.
+ */
 export default function Paid() {
   const [data, setData] = useState(null)
+  // quantas formas já caíram: a barra de progresso cresce com o valor delas
+  const [droppedCount, setDroppedCount] = useState(0)
+  // sorteados uma vez por visita: quanto cada outra pessoa paga do restante
+  const [weights] = useState(() => randomWeights(8))
+  const bill = data?.bill ?? null
+  const { selectedIds, sharesByItem, quantitiesByItem } = useSplitSelection(bill)
 
   useEffect(() => {
     let ignore = false
@@ -18,30 +31,50 @@ export default function Paid() {
     }
   }, [])
 
+  const billTotal = bill ? getBillTotal(bill) : 0
+  const myTotal = bill
+    ? getMyTotals(bill.fees, getMyItems(bill.items, selectedIds, sharesByItem, quantitiesByItem))
+        .total
+    : 0
+  const payments = useMemo(
+    () => (data ? splitPayments(data.status.payments, myTotal, billTotal, weights) : []),
+    [data, myTotal, billTotal, weights],
+  )
+
+  // "Pago", "Pendente" e a barra acompanham as formas que já caíram
+  const paid = payments.slice(0, droppedCount).reduce((sum, payment) => sum + payment.amount, 0)
+  const pending = Math.max(billTotal - paid, 0)
+  const progress = billTotal > 0 ? paid / billTotal : 0
+
   return (
     <div className={styles.page}>
       <main className={styles.screen} aria-busy={!data}>
         {data && (
           <>
+            {/* header das outras telas, sem a sua parte: a barra cresce a cada pagamento */}
+            <div className={styles.header}>
+              <BillHeader title={data.bill.title} progress={progress} />
+            </div>
+
             <section className={styles.summary}>
               <h1 className={styles.title}>{data.bill.title}</h1>
               <dl className={styles.totals}>
                 <div className={styles.row}>
                   <dt>Pago</dt>
-                  <dd>{formatCurrency(data.status.paid)}</dd>
+                  <dd>{formatCurrency(paid)}</dd>
                 </div>
                 <div className={styles.row}>
                   <dt>Pendente</dt>
-                  <dd>{formatCurrency(data.status.pending)}</dd>
+                  <dd>{formatCurrency(pending)}</dd>
                 </div>
               </dl>
             </section>
 
-            <FallingShapes payments={data.status.payments} />
+            <FallingShapes payments={payments} onDrop={setDroppedCount} />
 
             {/* versão em texto de quem pagou, para leitores de tela */}
             <ul className={styles.srOnly}>
-              {data.status.payments.map((payment) => (
+              {payments.map((payment) => (
                 <li key={payment.userId}>
                   {payment.person.name} pagou {formatCurrency(payment.amount)}
                 </li>
