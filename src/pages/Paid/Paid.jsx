@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import BillHeader from '@/components/ui/BillHeader'
+import RollingNumber from '@/components/ui/RollingNumber'
 import { getBill, getPaymentStatus } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
 import { formatCurrency } from '@/utils/formatCurrency'
@@ -61,11 +62,16 @@ export default function Paid() {
               <dl className={styles.totals}>
                 <div className={styles.row}>
                   <dt>Pago</dt>
-                  <dd>{formatCurrency(paid)}</dd>
+                  {/* os números rolam a cada pagamento, como a sua parte no header */}
+                  <dd>
+                    <RollingNumber value={formatCurrency(paid)} />
+                  </dd>
                 </div>
                 <div className={styles.row}>
                   <dt>Pendente</dt>
-                  <dd>{formatCurrency(pending)}</dd>
+                  <dd>
+                    <RollingNumber value={formatCurrency(pending)} />
+                  </dd>
                 </div>
               </dl>
             </section>
