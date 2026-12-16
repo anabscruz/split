@@ -62,9 +62,12 @@ export default function Home() {
               <h1 className={styles.title} data-flip="title">
                 {data.bill.title}
               </h1>
-              <p className={styles.total}>
-                Valor da conta: {formatCurrency(getBillTotal(data.bill))}
-              </p>
+              {/* o valor só existe depois que alguém escaneia a nota */}
+              {data.bill.isScanned && (
+                <p className={styles.total}>
+                  Valor da conta: {formatCurrency(getBillTotal(data.bill))}
+                </p>
+              )}
             </div>
 
             <div className={styles.people}>

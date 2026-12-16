@@ -5,6 +5,9 @@
 export const bill = {
   id: 'happy-hour',
   title: 'Almoço em família',
+  // a nota ainda não foi escaneada: é o primeiro acesso ao grupo, então o valor da conta
+  // não é conhecido. Depois do escaneamento (true), quem entra no grupo já vê o valor na home.
+  isScanned: false,
   progress: 0.37,
   // pessoas no evento que ainda não entraram no app (o "+5" ao lado dos avatares)
   guestsWithoutApp: 5,
