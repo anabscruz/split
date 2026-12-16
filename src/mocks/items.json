@@ -1,14 +1,14 @@
 [
   {
     "id": "cha-de-limao",
-    "name": "Chá de limão",
+    "name": "Chá gelado de limão",
     "quantity": 2,
     "price": 17.9,
     "image": "/images/items/cha-gelado-de-limao.png"
   },
   {
     "id": "jr-f2-board",
-    "name": "JR F2 Board",
+    "name": "Costela para dois",
     "quantity": 1,
     "price": 154.9,
     "image": "/images/items/costelas-barbecue.png"
@@ -22,14 +22,14 @@
   },
   {
     "id": "chicken-salad",
-    "name": "Chicken Salad",
+    "name": "Salada Caesar com frango",
     "quantity": 1,
     "price": 63.9,
     "image": "/images/items/salada-caesar.png"
   },
   {
     "id": "fries",
-    "name": "Fries (batatas fritas)",
+    "name": "Batata frita com cheddar e bacon",
     "quantity": 1,
     "price": 81.9,
     "image": "/images/items/batata-com-queijo-e-bacon.png"
@@ -43,28 +43,28 @@
   },
   {
     "id": "kids-chicken",
-    "name": "Kids Chicken",
+    "name": "Frango grelhado infantil",
     "quantity": 1,
     "price": 50.9,
     "image": "/images/items/frango-com-legumes.png"
   },
   {
     "id": "cha-de-pessego",
-    "name": "Chá de pêssego",
+    "name": "Chá gelado de pêssego",
     "quantity": 1,
     "price": 17.9,
     "image": "/images/items/cha-gelado-de-pessego.png"
   },
   {
     "id": "laramora",
-    "name": "Laramora",
+    "name": "Suco de laranja com morango",
     "quantity": 1,
     "price": 17.9,
     "image": "/images/items/suco-de-laranja-e-frutas-vermelhas.png"
   },
   {
     "id": "oblivion-prc",
-    "name": "Oblivion PRC",
+    "name": "Sorvete com calda",
     "quantity": 1,
     "price": 39.9,
     "image": "/images/items/sobremesa-de-sorvete.png"
