@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import addPersonIcon from '@/assets/icons/add-person.svg'
 import Button from '@/components/ui/Button'
 import { getBill, getUsers } from '@/services/api'
+import { resolveJourney, saveJourney } from '@/state/journey'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { getBillTotal } from '@/utils/myBill'
 import styles from './Home.module.css'
@@ -10,8 +11,15 @@ import { HOME_SHAPES } from './homeShapes'
 
 export default function Home() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const screenRef = useRef(null)
   const [data, setData] = useState(null)
+  // quem envia a nota (1) ou quem só calcula a própria parte (2)
+  const journey = data && resolveJourney(data.bill, searchParams.get('jornada'))
+
+  useEffect(() => {
+    if (journey) saveJourney(journey)
+  }, [journey])
 
   useEffect(() => {
     let ignore = false
@@ -23,7 +31,12 @@ export default function Home() {
     }
   }, [])
 
-  // "Ler nota": guarda onde está cada elemento para a tela de leitura continuar o movimento
+  // jornada 2: a nota já foi enviada por alguém, então vai direto escolher os itens
+  function goToReview() {
+    navigate('/conferencia')
+  }
+
+  // jornada 1, "Enviar nota": guarda onde está cada elemento para a tela de leitura continuar o movimento
   // (formas sobem como balões; título, fotos e botão de pessoas vão para o lugar final)
   function goToReading() {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -62,8 +75,8 @@ export default function Home() {
               <h1 className={styles.title} data-flip="title">
                 {data.bill.title}
               </h1>
-              {/* o valor só existe depois que alguém escaneia a nota */}
-              {data.bill.isScanned && (
+              {/* o valor só existe depois que alguém envia a nota */}
+              {journey === 'join' && (
                 <p className={styles.total}>
                   Valor da conta: {formatCurrency(getBillTotal(data.bill))}
                 </p>
@@ -93,9 +106,15 @@ export default function Home() {
               </button>
             </div>
 
-            <Button size="sm" className={styles.cta} onClick={goToReading} data-flip="cta">
-              Calcular minha parte
-            </Button>
+            {journey === 'join' ? (
+              <Button size="sm" className={styles.cta} onClick={goToReview}>
+                Calcular minha parte
+              </Button>
+            ) : (
+              <Button size="sm" className={styles.cta} onClick={goToReading} data-flip="cta">
+                Enviar nota
+              </Button>
+            )}
           </div>
         )}
       </main>

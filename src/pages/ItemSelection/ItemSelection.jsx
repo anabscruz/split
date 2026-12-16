@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router'
 import BillHeader from '@/components/ui/BillHeader'
 import BottomNav from '@/components/ui/BottomNav'
 import { getBill, getEventPeople } from '@/services/api'
+import { getJourney } from '@/state/journey'
 import useSplitSelection from '@/state/useSplitSelection'
 import { getMyItems, getMyTotals } from '@/utils/myBill'
 import ItemCanvas from './ItemCanvas'
@@ -137,7 +138,8 @@ export default function ItemSelection() {
 
         {/* setas só aparecem enquanto dá para navegar pelo mural (nenhum item em foco) */}
         <BottomNav
-          onBack={() => navigate('/leitura')}
+          // quem não enviou a nota chegou direto da home
+          onBack={() => navigate(getJourney() === 'join' ? '/' : '/leitura')}
           nextLabel="Pagar"
           onNext={goToPayment}
           hidden={!!focusedItem}

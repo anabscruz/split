@@ -96,12 +96,8 @@ export default function ReadBill() {
       <div ref={screenRef} className={styles.screen}>
         {balloonsUp && <BalloonShapes shapes={intro.shapes} onDone={hideBalloons} />}
 
-        <BillHeader
-          title={bill.title}
-          amount={0}
-          progress={0}
-          onAmountClick={() => navigate('/pagamento')}
-        />
+        {/* sem valor: sua parte só aparece a partir da conferência */}
+        <BillHeader title={bill.title} progress={0} />
 
         <main className={styles.content}>
           <ul className={styles.avatars} aria-label="Pessoas na conta">
@@ -142,7 +138,7 @@ export default function ReadBill() {
             inert
           >
             <Button size="sm" fullWidth tabIndex={-1}>
-              Calcular minha parte
+              Enviar nota
             </Button>
           </div>
         )}

@@ -5,8 +5,9 @@
 export const bill = {
   id: 'happy-hour',
   title: 'Almoço em família',
-  // a nota ainda não foi escaneada: é o primeiro acesso ao grupo, então o valor da conta
-  // não é conhecido. Depois do escaneamento (true), quem entra no grupo já vê o valor na home.
+  // a nota ainda não foi enviada: é a jornada 1 (quem envia a nota e paga primeiro).
+  // Com true, é a jornada 2: quem entra no grupo já vê o valor e vai direto à conferência.
+  // Para testar sem mudar aqui, abra a home com ?jornada=1 ou ?jornada=2.
   isScanned: false,
   // fração da conta já paga (a linha embaixo do header): ninguém pagou ainda.
   // Na tela /pago ela cresce conforme as formas de quem pagou vão caindo.
