@@ -32,15 +32,9 @@ export default function BottomNav({
         '--bottom-inset': `${bottomInset}px`,
       }}
     >
-      <Button
-        variant="outline"
-        size="md"
-        icon={arrowLeft}
-        onClick={onBack}
-        aria-label={backLabel}
-      />
+      <Button variant="outline" icon={arrowLeft} onClick={onBack} aria-label={backLabel} />
       {nextLabel && (
-        <Button size="md" icon={arrowRight} onClick={onNext} className={styles.next}>
+        <Button icon={arrowRight} onClick={onNext} className={styles.next}>
           {nextLabel}
         </Button>
       )}

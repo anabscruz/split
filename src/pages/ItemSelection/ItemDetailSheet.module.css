@@ -433,15 +433,9 @@
   background: none;
 }
 
-.add {
-  padding-left: 16px;
-}
-
 /* ---------- Botão principal (componente Button; aqui só o encaixe no card) ---------- */
 .confirm {
   margin-top: 24px;
-  font-size: 16px; /* no Figma o texto do card é menor que o dos demais botões */
-  letter-spacing: 0.64px;
 }
 
 .close:focus-visible,

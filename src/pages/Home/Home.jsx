@@ -117,11 +117,11 @@ export default function Home() {
             </div>
 
             {journey === 'join' ? (
-              <Button size="sm" className={styles.cta} onClick={goToReview}>
+              <Button className={styles.cta} onClick={goToReview}>
                 Calcular minha parte
               </Button>
             ) : (
-              <Button size="sm" className={styles.cta} onClick={goToReading} data-flip="cta">
+              <Button className={styles.cta} onClick={goToReading} data-flip="cta">
                 Enviar nota
               </Button>
             )}

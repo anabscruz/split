@@ -166,15 +166,12 @@ export default function ItemDetailSheet({
               <div className={styles.stepNav}>
                 <Button
                   variant="outline"
-                  size="md"
                   icon={arrowLeft}
                   className={styles.back}
                   onClick={backToChoice}
                   aria-label="Voltar para as opções"
                 />
                 <Button
-                  size="md"
-                  className={styles.add}
                   onClick={() =>
                     onConfirm(
                       step === 'quantity' ? { mode: 'quantity', quantity } : { mode: 'split' },

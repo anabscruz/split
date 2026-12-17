@@ -1,15 +1,19 @@
-/* Tipografia e forma comuns a todos os botões (Neue Haas Grotesk 55 Roman) */
+/* Tipografia, forma e tamanho comuns a todos os botões (Neue Haas Grotesk 55 Roman):
+   48px de altura e texto de 16px em todas as etapas */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 16px;
+  height: 48px;
+  padding: 8px 24px;
   border: none;
   border-radius: 50px;
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 400;
   line-height: normal;
+  letter-spacing: 0.64px;
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -52,31 +56,15 @@
   border: 1px solid #7dff9b;
   background: none;
   color: #7dff9b;
-  font-size: 1rem;
 }
 
 .secondary:hover:not(:disabled) {
   background: rgb(125 255 155 / 0.08);
 }
 
-/* ---------- Tamanhos ---------- */
-.lg {
-  height: 48px;
-  padding: 8px 24px;
-  letter-spacing: 0.8px;
-}
-
-.md {
-  height: 40px;
-  padding: 8px 16px 8px 24px;
-}
-
-/* compacto, texto 16px (ex.: o botão da home) */
-.sm {
-  height: 32px;
-  padding: 8px 24px;
-  font-size: 16px;
-  letter-spacing: 0.64px;
+/* texto com ícone depois (ex.: "Pagar →"): o ícone fica mais perto da borda */
+.withIcon {
+  padding-right: 16px;
 }
 
 .fullWidth {

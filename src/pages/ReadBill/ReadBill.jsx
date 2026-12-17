@@ -135,7 +135,7 @@ export default function ReadBill() {
             aria-hidden="true"
             inert
           >
-            <Button size="sm" fullWidth tabIndex={-1}>
+            <Button fullWidth tabIndex={-1}>
               Enviar nota
             </Button>
           </div>
