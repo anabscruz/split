@@ -94,6 +94,7 @@ export default function ItemSelection() {
   // sua parte: couvert (se houver) desde o início + cada item (valor ÷ pessoas na divisão) com a taxa de serviço
   const myItems = getMyItems(bill.items, selectedIds, sharesByItem, quantitiesByItem)
   const myTotal = getMyTotals(bill.fees, myItems).total
+  const hasAmount = myTotal > 0
   const focusedItem = bill.items.find((item) => item.id === focusedId)
   // tags sobre os itens: quem está editando ou de quem o item já é
   const tags = getItemTags({
@@ -125,7 +126,8 @@ export default function ItemSelection() {
           title={bill.title}
           amount={myTotal}
           progress={bill.progress}
-          onAmountClick={goToPayment}
+          // com R$ 0,00 não há o que pagar: o valor fica só informativo
+          onAmountClick={hasAmount ? goToPayment : undefined}
         />
 
         <ItemCanvas
@@ -141,7 +143,8 @@ export default function ItemSelection() {
         <BottomNav
           // quem não enviou a nota chegou direto da home
           onBack={() => navigate(getJourney() === 'join' ? '/' : '/leitura')}
-          nextLabel="Pagar"
+          // "Pagar" só aparece depois que algo entra na sua conta
+          nextLabel={hasAmount ? 'Pagar' : undefined}
           onNext={goToPayment}
           hidden={!!focusedItem}
         />

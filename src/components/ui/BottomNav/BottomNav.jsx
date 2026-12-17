@@ -40,7 +40,7 @@ export default function BottomNav({
         aria-label={backLabel}
       />
       {nextLabel && (
-        <Button size="md" icon={arrowRight} onClick={onNext}>
+        <Button size="md" icon={arrowRight} onClick={onNext} className={styles.next}>
           {nextLabel}
         </Button>
       )}

@@ -21,3 +21,21 @@
 .nav button {
   pointer-events: auto;
 }
+
+/* o botão de avançar entra subindo quando passa a existir (ex.: "Pagar" depois do primeiro item) */
+.next {
+  animation: next-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes next-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .next {
+    animation: none;
+  }
+}

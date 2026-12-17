@@ -88,7 +88,7 @@
 
 /* item de outra pessoa (ou que alguém está editando): esmaecido e sem ação */
 .item[data-disabled='true'] {
-  opacity: 0.75;
+  opacity: 0.5;
 }
 
 .viewport:not([data-dragging='true'], [data-focusing='true']) .item[data-disabled='true'] {
