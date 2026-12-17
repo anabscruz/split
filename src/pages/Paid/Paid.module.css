@@ -76,8 +76,21 @@
   }
 }
 
+/* todos pagaram: os totais saem para o fechamento entrar no lugar */
+.summary[data-leaving='true'] {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .summary[data-enter='true'] {
     animation: none;
+  }
+
+  .summary[data-leaving='true'] {
+    transform: none;
   }
 }

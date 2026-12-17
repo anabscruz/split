@@ -38,6 +38,13 @@
   white-space: nowrap;
 }
 
+.detail {
+  font-size: 14px;
+  font-weight: 300;
+  color: #8f8f8f;
+  white-space: nowrap;
+}
+
 button.amountButton {
   cursor: pointer;
 }

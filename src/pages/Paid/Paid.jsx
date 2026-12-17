@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useLocation } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import BillHeader from '@/components/ui/BillHeader'
+import BottomNav from '@/components/ui/BottomNav'
 import RollingNumber from '@/components/ui/RollingNumber'
 import { getBill, getPaymentStatus } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
@@ -10,12 +11,14 @@ import { getJourney } from '@/state/journey'
 import { getBillTotal, getMyItems, getMyTotals } from '@/utils/myBill'
 import { getPaidBefore, splitPayments } from '@/utils/payments'
 import FallingShapes from './FallingShapes'
+import PaidRecap from './PaidRecap'
 import styles from './Paid.module.css'
 
 /**
  * Acompanhamento de pagamento: quem já pagou cai na tela como uma forma colorida.
  * Na jornada 1 você é a primeira; na 2, a forma de quem enviou a nota já está lá.
- * Depois de você, as demais pessoas completam o total da conta.
+ * Depois de você, as demais pessoas completam o total da conta. Quando todos pagam, o chão
+ * some, as formas caem para fora da tela e entra o fechamento com quanto cada um pagou.
  */
 export default function Paid() {
   // vindo do Pix: onde estava o círculo da confirmação (a sua forma cai dali) e a conta já
@@ -25,6 +28,9 @@ export default function Paid() {
   const [data, setData] = useState(fromPix.preloaded ?? null)
   // quantas formas já caíram: a barra de progresso cresce com o valor delas
   const [droppedCount, setDroppedCount] = useState(0)
+  // as formas já saíram da tela: mostra o fechamento da conta
+  const [isCleared, setIsCleared] = useState(false)
+  const navigate = useNavigate()
   const [journey] = useState(getJourney)
   const bill = data?.bill ?? null
   const { selectedIds, sharesByItem, quantitiesByItem } = useSplitSelection(bill)
@@ -66,10 +72,20 @@ export default function Paid() {
           <>
             {/* header das outras telas, com a sua parte: a barra cresce a cada pagamento */}
             <div className={styles.header}>
-              <BillHeader title={data.bill.title} amount={myTotal} progress={progress} />
+              <BillHeader
+                title={data.bill.title}
+                amount={isCleared ? undefined : myTotal}
+                detail={isCleared ? `${payments.length} pessoas` : undefined}
+                progress={progress}
+              />
             </div>
 
-            <section className={styles.summary} data-enter={entry ? 'true' : undefined}>
+            <section
+              className={styles.summary}
+              data-enter={entry ? 'true' : undefined}
+              data-leaving={isCleared ? 'true' : undefined}
+              aria-hidden={isCleared}
+            >
               <dl className={styles.totals}>
                 <div className={styles.row}>
                   <dt>Pago</dt>
@@ -87,13 +103,21 @@ export default function Paid() {
               </dl>
             </section>
 
-            <FallingShapes
-              payments={payments}
-              landedCount={landedCount}
-              // só a sua forma sai do círculo do Pix, e só se vier logo depois de quem já pagou
-              entry={myIndex === landedCount ? entry : null}
-              onDrop={setDroppedCount}
-            />
+            {isCleared ? (
+              <>
+                <PaidRecap payments={payments} total={paid} />
+                <BottomNav backLabel="Voltar ao início" onBack={() => navigate('/')} />
+              </>
+            ) : (
+              <FallingShapes
+                payments={payments}
+                landedCount={landedCount}
+                // só a sua forma sai do círculo do Pix, e só se vier logo depois de quem já pagou
+                entry={myIndex === landedCount ? entry : null}
+                onDrop={setDroppedCount}
+                onCleared={() => setIsCleared(true)}
+              />
+            )}
 
             {/* versão em texto de quem pagou, para leitores de tela */}
             <ul className={styles.srOnly}>
