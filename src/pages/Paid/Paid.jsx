@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useLocation } from 'react-router'
 import BillHeader from '@/components/ui/BillHeader'
 import RollingNumber from '@/components/ui/RollingNumber'
 import { getBill, getPaymentStatus } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
+import { CURRENT_USER_ID } from '@/mocks/users'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { getBillTotal, getMyItems, getMyTotals } from '@/utils/myBill'
 import FallingShapes from './FallingShapes'
@@ -14,15 +16,21 @@ import { randomWeights, splitPayments } from './splitPayments'
  * Você é a primeira, com a sua parte; as demais pessoas completam o total da conta.
  */
 export default function Paid() {
-  const [data, setData] = useState(null)
+  // vindo do Pix: onde estava o círculo da confirmação (a sua forma cai dali), a conta já
+  // carregada e os valores já sorteados, para a tela abrir sem espera nem salto de tamanho
+  const [fromPix] = useState(useLocation().state ?? {})
+  const entry = fromPix.entry ?? null
+  const [data, setData] = useState(fromPix.preloaded ?? null)
   // quantas formas já caíram: a barra de progresso cresce com o valor delas
   const [droppedCount, setDroppedCount] = useState(0)
   // sorteados uma vez por visita: quanto cada outra pessoa paga do restante
-  const [weights] = useState(() => randomWeights(8))
+  const [weights] = useState(() => fromPix.weights ?? randomWeights(8))
   const bill = data?.bill ?? null
   const { selectedIds, sharesByItem, quantitiesByItem } = useSplitSelection(bill)
 
+  const isPreloaded = Boolean(fromPix.preloaded)
   useEffect(() => {
+    if (isPreloaded) return
     let ignore = false
     Promise.all([getBill(), getPaymentStatus()]).then(([bill, status]) => {
       if (!ignore) setData({ bill, status })
@@ -30,7 +38,7 @@ export default function Paid() {
     return () => {
       ignore = true
     }
-  }, [])
+  }, [isPreloaded])
 
   const billTotal = bill ? getBillTotal(bill) : 0
   const myTotal = bill
@@ -57,7 +65,7 @@ export default function Paid() {
               <BillHeader title={data.bill.title} progress={progress} />
             </div>
 
-            <section className={styles.summary}>
+            <section className={styles.summary} data-enter={entry ? 'true' : undefined}>
               <h1 className={styles.title}>{data.bill.title}</h1>
               <dl className={styles.totals}>
                 <div className={styles.row}>
@@ -76,7 +84,12 @@ export default function Paid() {
               </dl>
             </section>
 
-            <FallingShapes payments={payments} onDrop={setDroppedCount} />
+            <FallingShapes
+              payments={payments}
+              // só a sua forma sai do círculo do Pix (sem parte a pagar, ela nem aparece)
+              entry={payments[0]?.userId === CURRENT_USER_ID ? entry : null}
+              onDrop={setDroppedCount}
+            />
 
             {/* versão em texto de quem pagou, para leitores de tela */}
             <ul className={styles.srOnly}>

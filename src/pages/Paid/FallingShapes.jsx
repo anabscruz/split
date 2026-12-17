@@ -17,9 +17,12 @@ const DROP_X = [0.62, 0.22, 0.82, 0.45, 0.3, 0.7]
  * Formas que caem do topo e se empilham no fundo, com física real (Matter.js).
  * Cada forma leva a foto de quem pagou e o valor; quanto maior o valor, maior a forma.
  * Dá para pegar as formas com o mouse ou o dedo, arrastar e arremessar.
+ * @param {{ x: number, y: number, size: number }} [entry] Onde a primeira forma já está quando
+ *   a tela abre (o círculo da confirmação do Pix): ela cai dali, sem esperar, e cresce do
+ *   tamanho `size` (diâmetro, em px) até o seu tamanho na tela.
  * @param {(count: number) => void} [onDrop] Chamado a cada forma que entra, com quantas já caíram.
  */
-export default function FallingShapes({ payments, onDrop }) {
+export default function FallingShapes({ payments, entry, onDrop }) {
   const containerRef = useRef(null)
   const elementsRef = useRef([])
   const onDropRef = useRef(onDrop)
@@ -86,12 +89,18 @@ export default function FallingShapes({ payments, onDrop }) {
       if (!element) return
       const width = container.clientWidth
       const payment = payments[index]
-      const x = DROP_X[index % DROP_X.length] * width
+      const fromEntry = index === 0 && entry
+      const x = fromEntry ? entry.x : DROP_X[index % DROP_X.length] * width
       const shape = createShape(payment.shape, x, 0, radiusForAmount(payment.amount, maxAmount))
-      // começa logo acima da tela, levemente inclinada e girando
-      Body.setPosition(shape.body, { x, y: -shape.size / 2 - 10 })
-      Body.setAngle(shape.body, shape.baseAngle + (index % 2 ? 0.25 : -0.2))
-      Body.setAngularVelocity(shape.body, index % 2 ? -0.02 : 0.025)
+      if (fromEntry) {
+        // continua de onde o círculo do Pix parou, reto, só caindo
+        Body.setPosition(shape.body, { x, y: entry.y })
+      } else {
+        // começa logo acima da tela, levemente inclinada e girando
+        Body.setPosition(shape.body, { x, y: -shape.size / 2 - 10 })
+        Body.setAngle(shape.body, shape.baseAngle + (index % 2 ? 0.25 : -0.2))
+        Body.setAngularVelocity(shape.body, index % 2 ? -0.02 : 0.025)
+      }
       Composite.add(engine.world, shape.body)
       shapes.push({ shape, element })
       element.hidden = false
@@ -115,7 +124,9 @@ export default function FallingShapes({ payments, onDrop }) {
       render()
     } else {
       payments.forEach((_, index) => {
-        timers.push(setTimeout(() => drop(index), FIRST_DROP_DELAY + index * DROP_INTERVAL))
+        // a forma vinda do Pix entra na hora; as demais seguem o ritmo de sempre
+        const delay = index === 0 && entry ? 0 : FIRST_DROP_DELAY + index * DROP_INTERVAL
+        timers.push(setTimeout(() => drop(index), delay))
       })
     }
     // a simulação continua rodando para as formas poderem ser arremessadas
@@ -133,7 +144,7 @@ export default function FallingShapes({ payments, onDrop }) {
       Composite.clear(engine.world, false)
       Engine.clear(engine)
     }
-  }, [payments])
+  }, [payments, entry])
 
   const maxAmount = getMaxAmount(payments)
 
@@ -147,6 +158,7 @@ export default function FallingShapes({ payments, onDrop }) {
           }}
           payment={payment}
           radius={radiusForAmount(payment.amount, maxAmount)}
+          entrySize={index === 0 ? entry?.size : undefined}
         />
       ))}
     </div>
@@ -157,7 +169,7 @@ function getMaxAmount(payments) {
   return Math.max(...payments.map((payment) => payment.amount))
 }
 
-function ShapeView({ ref, payment, radius }) {
+function ShapeView({ ref, payment, radius, entrySize }) {
   // só para saber tamanho e desenho; o corpo de verdade é criado ao cair
   const shape = createShape(payment.shape, 0, 0, radius)
   const half = shape.size / 2
@@ -169,35 +181,41 @@ function ShapeView({ ref, payment, radius }) {
       style={{ width: shape.size, height: shape.size }}
       hidden
     >
-      {shape.isBlob ? (
-        <div
-          className={styles.blob}
-          style={{
-            backgroundColor: payment.color,
-            maskImage: `url("${blobShape}")`,
-            WebkitMaskImage: `url("${blobShape}")`,
-          }}
-        />
-      ) : (
-        <svg viewBox={`${-half} ${-half} ${shape.size} ${shape.size}`} className={styles.svg}>
-          {shape.path ? (
-            <path d={shape.path} fill={payment.color} />
-          ) : (
-            <circle r={half} fill={payment.color} />
-          )}
-        </svg>
-      )}
+      <div
+        className={styles.inner}
+        data-entry={entrySize ? 'true' : undefined}
+        style={entrySize ? { '--entry-scale': entrySize / shape.size } : undefined}
+      >
+        {shape.isBlob ? (
+          <div
+            className={styles.blob}
+            style={{
+              backgroundColor: payment.color,
+              maskImage: `url("${blobShape}")`,
+              WebkitMaskImage: `url("${blobShape}")`,
+            }}
+          />
+        ) : (
+          <svg viewBox={`${-half} ${-half} ${shape.size} ${shape.size}`} className={styles.svg}>
+            {shape.path ? (
+              <path d={shape.path} fill={payment.color} />
+            ) : (
+              <circle r={half} fill={payment.color} />
+            )}
+          </svg>
+        )}
 
-      <div className={styles.content}>
-        <img
-          src={payment.person.avatar}
-          alt=""
-          className={styles.avatar}
-          style={{ width: shape.avatarSize, height: shape.avatarSize }}
-        />
-        <span className={styles.amount} style={{ fontSize: shape.fontSize }}>
-          {formatCurrency(payment.amount)}
-        </span>
+        <div className={styles.content}>
+          <img
+            src={payment.person.avatar}
+            alt=""
+            className={styles.avatar}
+            style={{ width: shape.avatarSize, height: shape.avatarSize }}
+          />
+          <span className={styles.amount} style={{ fontSize: shape.fontSize }}>
+            {formatCurrency(payment.amount)}
+          </span>
+        </div>
       </div>
     </div>
   )

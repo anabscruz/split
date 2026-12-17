@@ -11,10 +11,11 @@ import { getMyItems, getMyTotals } from '@/utils/myBill'
 import BillSection from './BillSection'
 import styles from './Payment.module.css'
 
-// formas de pagamento oferecidas no fim do resumo (no protótipo, todas levam à tela de pago)
+// formas de pagamento oferecidas no fim do resumo: as duas abrem a tela do Pix;
+// o Google Pay já com as carteiras digitais à mostra
 const PAYMENT_METHODS = [
-  { id: 'pix', label: 'Pagar com Pix' },
-  { id: 'google-pay', label: 'Pagar com Google Pay' },
+  { id: 'pix', label: 'Pagar com Pix', state: null },
+  { id: 'google-pay', label: 'Pagar com Google Pay', state: { showWallets: true } },
 ]
 
 /** Resumo da sua parte (consumo + taxas) e as formas de pagamento. */
@@ -104,7 +105,11 @@ export default function Payment() {
           <ul className={styles.methods} aria-label={`Pagar ${formatCurrency(total)}`}>
             {PAYMENT_METHODS.map((method) => (
               <li key={method.id}>
-                <Button variant="secondary" fullWidth onClick={() => navigate('/pago')}>
+                <Button
+                  variant="secondary"
+                  fullWidth
+                  onClick={() => navigate('/pagamento/pix', { state: method.state })}
+                >
                   {method.label}
                 </Button>
               </li>

@@ -74,3 +74,20 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* vindo do Pix, o texto aparece aos poucos enquanto a sua forma cai */
+.summary[data-enter='true'] {
+  animation: summary-in 0.5s ease-out both;
+}
+
+@keyframes summary-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summary[data-enter='true'] {
+    animation: none;
+  }
+}

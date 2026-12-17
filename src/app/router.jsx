@@ -5,6 +5,7 @@ import ItemSelection from '@/pages/ItemSelection'
 import NotFound from '@/pages/NotFound'
 import Paid from '@/pages/Paid'
 import Payment from '@/pages/Payment'
+import PixPayment from '@/pages/PixPayment'
 import ReadBill from '@/pages/ReadBill'
 
 // Para adicionar uma nova tela de protótipo:
@@ -16,6 +17,7 @@ export const router = createBrowserRouter([
   { path: '/leitura', element: <ReadBill /> },
   { path: '/conferencia', element: <ItemSelection /> },
   { path: '/pagamento', element: <Payment /> },
+  { path: '/pagamento/pix', element: <PixPayment /> },
   { path: '/pago', element: <Paid /> },
 
   // Demais páginas usam o layout padrão (com cabeçalho)
