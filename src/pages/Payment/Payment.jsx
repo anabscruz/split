@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router'
 import helpIcon from '@/assets/icons/help.svg'
 import BillHeader from '@/components/ui/BillHeader'
 import BottomNav from '@/components/ui/BottomNav'
-import Button from '@/components/ui/Button'
 import { getBill, getEventPeople } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
 import { formatCurrency, formatItemPrice } from '@/utils/formatCurrency'
@@ -13,14 +12,7 @@ import { getJourney } from '@/state/journey'
 import BillSection from './BillSection'
 import styles from './Payment.module.css'
 
-// formas de pagamento oferecidas no fim do resumo: as duas abrem a tela do Pix;
-// o Google Pay já com as carteiras digitais à mostra
-const PAYMENT_METHODS = [
-  { id: 'pix', label: 'Pagar com Pix', state: null },
-  { id: 'google-pay', label: 'Pagar com Google Pay', state: { showWallets: true } },
-]
-
-/** Resumo da sua parte (consumo + taxas) e as formas de pagamento. */
+/** Resumo da sua parte (consumo + taxas); "Pagar" leva ao Pix. */
 export default function Payment() {
   const navigate = useNavigate()
   const [bill, setBill] = useState(null)
@@ -107,23 +99,15 @@ export default function Payment() {
               </div>
             ))}
           </BillSection>
-
-          <ul className={styles.methods} aria-label={`Pagar ${formatCurrency(total)}`}>
-            {PAYMENT_METHODS.map((method) => (
-              <li key={method.id}>
-                <Button
-                  variant="secondary"
-                  fullWidth
-                  onClick={() => navigate('/pagamento/pix', { state: method.state })}
-                >
-                  {method.label}
-                </Button>
-              </li>
-            ))}
-          </ul>
         </main>
 
-        <BottomNav backLabel="Voltar e editar a divisão" onBack={() => navigate('/conferencia')} />
+        {/* o Pix é a forma padrão; as outras ficam em "Mudar forma de pagamento", na tela do Pix */}
+        <BottomNav
+          backLabel="Voltar e editar a divisão"
+          onBack={() => navigate('/conferencia')}
+          nextLabel={total > 0 ? `Pagar ${formatCurrency(total)}` : undefined}
+          onNext={() => navigate('/pagamento/pix')}
+        />
       </div>
     </div>
   )

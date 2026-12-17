@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import BillHeader from '@/components/ui/BillHeader'
 import BottomNav from '@/components/ui/BottomNav'
 import Button from '@/components/ui/Button'
@@ -37,12 +37,11 @@ const me = users.find((user) => user.id === CURRENT_USER_ID)
 /** Pagamento com Pix: QR code, "copia e cola" e a confirmação animada. */
 export default function PixPayment() {
   const navigate = useNavigate()
-  const location = useLocation()
   const [bill, setBill] = useState(null)
   // quem já pagou: carregado aqui para a tela /pago abrir sem esperar
   const [status, setStatus] = useState(null)
-  // "Mudar forma de pagamento" mostra as carteiras digitais no lugar do link
-  const [showWallets, setShowWallets] = useState(Boolean(location.state?.showWallets))
+  // o Pix é a forma padrão; "Mudar forma de pagamento" mostra as carteiras digitais
+  const [showWallets, setShowWallets] = useState(false)
   const [copied, setCopied] = useState(false)
   // posição do círculo de confirmação (centro do QR code); null enquanto aguarda o pagamento
   const [burst, setBurst] = useState(null)

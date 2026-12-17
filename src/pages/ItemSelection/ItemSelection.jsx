@@ -4,6 +4,7 @@ import BillHeader from '@/components/ui/BillHeader'
 import BottomNav from '@/components/ui/BottomNav'
 import { getBill, getEventPeople } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
+import { formatCurrency } from '@/utils/formatCurrency'
 import { getMyItems, getMyTotals } from '@/utils/myBill'
 import { getJourney } from '@/state/journey'
 import { getInitialProgress } from '@/utils/payments'
@@ -145,7 +146,7 @@ export default function ItemSelection() {
           // quem não enviou a nota chegou direto da home
           onBack={() => navigate(getJourney() === 'join' ? '/' : '/leitura')}
           // "Pagar" só aparece depois que algo entra na sua conta
-          nextLabel={hasAmount ? 'Pagar' : undefined}
+          nextLabel={hasAmount ? `Pagar ${formatCurrency(myTotal)}` : undefined}
           onNext={goToPayment}
           hidden={!!focusedItem}
         />

@@ -29,17 +29,6 @@
   padding: 32px 24px 96px;
 }
 
-/* formas de pagamento: logo abaixo do resumo, 24px entre os botões */
-.methods {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .section {
   width: 100%;
   padding: 16px 0;
