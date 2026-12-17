@@ -6,6 +6,7 @@ import { getBill, getEventPeople } from '@/services/api'
 import { getJourney } from '@/state/journey'
 import useSplitSelection from '@/state/useSplitSelection'
 import { getMyItems, getMyTotals } from '@/utils/myBill'
+import FirstAccessHint from './FirstAccessHint'
 import ItemCanvas from './ItemCanvas'
 import ItemDetailSheet from './ItemDetailSheet'
 import { getItemTags } from './itemTags'
@@ -171,6 +172,9 @@ export default function ItemSelection() {
             slide={sheetSwap ? { phase: 'enter', step: sheetSwap.step } : null}
           />
         )}
+
+        {/* primeiro acesso: explica que é só tocar nos itens */}
+        <FirstAccessHint />
       </div>
     </div>
   )

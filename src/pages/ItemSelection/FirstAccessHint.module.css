@@ -1,0 +1,131 @@
+/* Véu sobre a tela inteira (header e rodapé incluídos), como no Figma */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 0 24px;
+  border: none;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  animation: fade-in 0.4s ease 0.3s backwards;
+}
+
+.overlay:focus-visible {
+  outline: none;
+}
+
+.overlay[data-closing='true'] {
+  animation: fade-out 0.25s ease forwards;
+}
+
+.card {
+  width: 235px;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgb(102 101 96 / 0.76);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: normal;
+  text-align: center;
+}
+
+.overlay:focus-visible .card {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* ---------- Mão tocando ---------- */
+.gesture {
+  position: relative;
+  width: 64px;
+  height: 72px;
+}
+
+/* a onda nasce na ponta do dedo */
+.ripple {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  opacity: 0;
+  animation: ripple 1.6s ease-out infinite;
+}
+
+.hand {
+  position: absolute;
+  top: 0;
+  /* ponta do dedo (x 11,5 de 15 no desenho) alinhada ao centro */
+  left: calc(50% - 44px * 6.5 / 15);
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.5));
+  animation: tap 1.6s ease-in-out infinite;
+}
+
+/* aproxima, aperta (a onda sai aqui) e se afasta */
+@keyframes tap {
+  0%,
+  100% {
+    transform: translate(6px, 14px) rotate(-8deg);
+  }
+  35% {
+    transform: translate(0, 4px) rotate(0deg) scale(1);
+  }
+  45% {
+    transform: translate(0, 4px) scale(0.9);
+  }
+  60% {
+    transform: translate(0, 4px) scale(1);
+  }
+}
+
+@keyframes ripple {
+  0%,
+  40% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.9;
+  }
+  85%,
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .hand,
+  .ripple {
+    animation: none;
+  }
+
+  .hand {
+    transform: translate(0, 4px);
+  }
+}
