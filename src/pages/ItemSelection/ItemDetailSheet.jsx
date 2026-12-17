@@ -6,7 +6,7 @@ import closeIcon from '@/assets/icons/close-small.svg'
 import minusIcon from '@/assets/icons/minus.svg'
 import Button from '@/components/ui/Button'
 import { useFlipReorder } from '@/hooks/useFlipReorder'
-import { formatCurrency } from '@/utils/formatCurrency'
+import { formatItemPrice } from '@/utils/formatCurrency'
 import styles from './ItemDetailSheet.module.css'
 
 /**
@@ -100,7 +100,7 @@ export default function ItemDetailSheet({
               <h2 id="item-detail-title" className={styles.unitsName}>
                 {item.name}
               </h2>
-              <p className={styles.price}>{formatCurrency(item.price * item.quantity)}</p>
+              <p className={styles.price}>{formatItemPrice(item, item.price * item.quantity)}</p>
             </div>
             <CloseButton onClose={onClose} />
           </div>
@@ -194,7 +194,7 @@ export default function ItemDetailSheet({
               <h2 id="item-detail-title" className={styles.name}>
                 {item.name}
               </h2>
-              <p className={styles.price}>{formatCurrency(item.price)}</p>
+              <p className={styles.price}>{formatItemPrice(item)}</p>
             </div>
             <CloseButton onClose={onClose} />
           </div>

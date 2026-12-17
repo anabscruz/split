@@ -66,7 +66,9 @@
     "id": "oblivion-prc",
     "name": "Sorvete com calda",
     "quantity": 1,
-    "price": 39.9,
-    "image": "/images/items/sobremesa-de-sorvete.png"
+    "price": 0,
+    "image": "/images/items/sobremesa-de-sorvete.png",
+    "courtesy": true,
+    "listPrice": 39.9
   }
 ]

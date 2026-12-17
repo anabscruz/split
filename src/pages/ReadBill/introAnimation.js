@@ -46,19 +46,12 @@ export function playIntro(screen, rects, onCtaGone) {
   // título: de 32px no centro para 20px no header
   flip(query('header h1'), rects.title, MOVE, true)
 
-  // fotos: todas juntas, como um bloco; o botão de pessoas vai junto e encosta nelas
+  // fotos: todas juntas, como um bloco, com o "+3" de quem está sem o app
   const groupDelay = 60
   for (const element of screen.querySelectorAll('[data-flip^="avatar-"]')) {
     flip(element, rects[element.dataset.flip], { ...MOVE, delay: groupDelay })
   }
-  flip(query('[data-flip="add"]'), rects.add, { ...MOVE, delay: groupDelay })
-  // "+" vira o número de pessoas fora da foto
-  const swap = { duration: 300, delay: groupDelay + 600, easing: 'ease-in-out' }
-  run(query('[data-intro="plus"]'), [{ opacity: 1 }, { opacity: 0 }], { ...swap, fill: 'both' })
-  run(query('[data-intro="count"]'), [{ opacity: 0 }, { opacity: 1 }], {
-    ...swap,
-    fill: 'backwards',
-  })
+  flip(query('[data-flip="more"]'), rects.more, { ...MOVE, delay: groupDelay })
 
   // a foto da nota sobe de baixo da tela
   const photo = query('[data-intro="photo"]')

@@ -95,13 +95,18 @@ export default function Home() {
                     />
                   </li>
                 ))}
+                {/* quem está no almoço sem o app; na tela de leitura ele continua ao lado das fotos */}
+                {data.bill.guestsWithoutApp > 0 && (
+                  <li
+                    className={styles.more}
+                    aria-label={`Mais ${data.bill.guestsWithoutApp} pessoas`}
+                    data-flip="more"
+                  >
+                    +{data.bill.guestsWithoutApp}
+                  </li>
+                )}
               </ul>
-              <button
-                type="button"
-                className={styles.addPerson}
-                aria-label="Adicionar pessoa"
-                data-flip="add"
-              >
+              <button type="button" className={styles.addPerson} aria-label="Adicionar pessoa">
                 <img src={addPersonIcon} alt="" />
               </button>
             </div>

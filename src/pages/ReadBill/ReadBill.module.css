@@ -93,16 +93,6 @@
   object-fit: cover;
 }
 
-/* "+" do botão da home, que dá lugar ao número na chegada */
-.plusIcon {
-  position: absolute;
-  inset: -1px;
-  width: calc(100% + 2px);
-  height: calc(100% + 2px);
-  max-width: none;
-  opacity: 0;
-}
-
 /* ---------- Transição vinda da home ---------- */
 .ghostCta {
   position: absolute;

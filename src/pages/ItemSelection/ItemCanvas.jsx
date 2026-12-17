@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useInertialPan } from '@/hooks/useInertialPan'
-import { formatCurrency } from '@/utils/formatCurrency'
+import { formatItemPrice } from '@/utils/formatCurrency'
 import { getCenterTransform, getFocusTransforms } from './focusLayout'
 import { getFloatTiming, getItemPosition, getWorldSize } from './itemLayout'
 import styles from './ItemCanvas.module.css'
@@ -221,7 +221,7 @@ export default function ItemCanvas({
                   data-selected={isSelected && !isFocused}
                   data-disabled={isDisabled}
                   aria-disabled={isDisabled || undefined}
-                  aria-label={`${item.name}, ${item.quantity > 1 ? `${item.quantity} unidades, ${formatCurrency(item.price)} cada` : formatCurrency(item.price)}${tag ? `, ${tag.description}` : ''}`}
+                  aria-label={`${item.name}, ${item.quantity > 1 ? `${item.quantity} unidades, ${formatItemPrice(item)} cada` : formatItemPrice(item)}${tag ? `, ${tag.description}` : ''}`}
                   onClick={(event) => !isDisabled && handleItemClick(event, item.id)}
                 >
                   {item.image ? (

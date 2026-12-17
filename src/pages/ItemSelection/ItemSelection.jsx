@@ -3,9 +3,10 @@ import { useLocation, useNavigate } from 'react-router'
 import BillHeader from '@/components/ui/BillHeader'
 import BottomNav from '@/components/ui/BottomNav'
 import { getBill, getEventPeople } from '@/services/api'
-import { getJourney } from '@/state/journey'
 import useSplitSelection from '@/state/useSplitSelection'
 import { getMyItems, getMyTotals } from '@/utils/myBill'
+import { getJourney } from '@/state/journey'
+import { getInitialProgress } from '@/utils/payments'
 import FirstAccessHint from './FirstAccessHint'
 import ItemCanvas from './ItemCanvas'
 import ItemDetailSheet from './ItemDetailSheet'
@@ -125,7 +126,7 @@ export default function ItemSelection() {
         <BillHeader
           title={bill.title}
           amount={myTotal}
-          progress={bill.progress}
+          progress={getInitialProgress(bill, getJourney())}
           // com R$ 0,00 não há o que pagar: o valor fica só informativo
           onAmountClick={hasAmount ? goToPayment : undefined}
         />

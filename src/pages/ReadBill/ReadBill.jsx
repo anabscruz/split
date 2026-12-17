@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import addPersonIcon from '@/assets/icons/add-person.svg'
 import receiptPhoto from '@/assets/photos/receipt.jpg'
 import BillHeader from '@/components/ui/BillHeader'
 import BottomNav from '@/components/ui/BottomNav'
@@ -110,13 +109,9 @@ export default function ReadBill() {
               <li
                 className={styles.more}
                 aria-label={`Mais ${bill.guestsWithoutApp} pessoas`}
-                data-flip="add"
+                data-flip="more"
               >
-                {/* na chegada, o "+" do botão da home vira o número de pessoas */}
-                {intro && (
-                  <img src={addPersonIcon} alt="" className={styles.plusIcon} data-intro="plus" />
-                )}
-                <span data-intro="count">+{bill.guestsWithoutApp}</span>
+                +{bill.guestsWithoutApp}
               </li>
             )}
           </ul>

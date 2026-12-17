@@ -6,8 +6,10 @@ import BottomNav from '@/components/ui/BottomNav'
 import Button from '@/components/ui/Button'
 import { getBill, getEventPeople } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
-import { formatCurrency } from '@/utils/formatCurrency'
+import { formatCurrency, formatItemPrice } from '@/utils/formatCurrency'
 import { getMyItems, getMyTotals } from '@/utils/myBill'
+import { getInitialProgress } from '@/utils/payments'
+import { getJourney } from '@/state/journey'
 import BillSection from './BillSection'
 import styles from './Payment.module.css'
 
@@ -51,7 +53,11 @@ export default function Payment() {
   return (
     <div className={styles.page}>
       <div className={styles.screen}>
-        <BillHeader title={bill.title} amount={total} progress={bill.progress} />
+        <BillHeader
+          title={bill.title}
+          amount={total}
+          progress={getInitialProgress(bill, getJourney())}
+        />
 
         <main className={styles.content}>
           <BillSection title="Consumo" total={consumption}>
@@ -81,7 +87,7 @@ export default function Payment() {
                       </button>
                     )}
                   </dt>
-                  <dd>{formatCurrency(item.myShare)}</dd>
+                  <dd>{formatItemPrice(item, item.myShare)}</dd>
                   {isShared && isHelpOpen && (
                     <p className={styles.helpText} role="note">
                       {formatCurrency(item.amount)} dividido entre você,{' '}

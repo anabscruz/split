@@ -6,25 +6,26 @@ import { getBill, getPaymentStatus } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
 import { CURRENT_USER_ID } from '@/mocks/users'
 import { formatCurrency } from '@/utils/formatCurrency'
+import { getJourney } from '@/state/journey'
 import { getBillTotal, getMyItems, getMyTotals } from '@/utils/myBill'
+import { getPaidBefore, splitPayments } from '@/utils/payments'
 import FallingShapes from './FallingShapes'
 import styles from './Paid.module.css'
-import { randomWeights, splitPayments } from './splitPayments'
 
 /**
  * Acompanhamento de pagamento: quem já pagou cai na tela como uma forma colorida.
- * Você é a primeira, com a sua parte; as demais pessoas completam o total da conta.
+ * Na jornada 1 você é a primeira; na 2, a forma de quem enviou a nota já está lá.
+ * Depois de você, as demais pessoas completam o total da conta.
  */
 export default function Paid() {
-  // vindo do Pix: onde estava o círculo da confirmação (a sua forma cai dali), a conta já
-  // carregada e os valores já sorteados, para a tela abrir sem espera nem salto de tamanho
+  // vindo do Pix: onde estava o círculo da confirmação (a sua forma cai dali) e a conta já
+  // carregada, para a tela abrir sem espera nem salto de tamanho
   const [fromPix] = useState(useLocation().state ?? {})
   const entry = fromPix.entry ?? null
   const [data, setData] = useState(fromPix.preloaded ?? null)
   // quantas formas já caíram: a barra de progresso cresce com o valor delas
   const [droppedCount, setDroppedCount] = useState(0)
-  // sorteados uma vez por visita: quanto cada outra pessoa paga do restante
-  const [weights] = useState(() => fromPix.weights ?? randomWeights(8))
+  const [journey] = useState(getJourney)
   const bill = data?.bill ?? null
   const { selectedIds, sharesByItem, quantitiesByItem } = useSplitSelection(bill)
 
@@ -46,9 +47,12 @@ export default function Paid() {
         .total
     : 0
   const payments = useMemo(
-    () => (data ? splitPayments(data.status.payments, myTotal, billTotal, weights) : []),
-    [data, myTotal, billTotal, weights],
+    () => (data ? splitPayments(data.status.payments, myTotal, data.bill, journey) : []),
+    [data, myTotal, journey],
   )
+  // quem pagou antes de você já está no chão quando a tela abre
+  const landedCount = bill ? getPaidBefore(bill, journey).length : 0
+  const myIndex = payments.findIndex((payment) => payment.userId === CURRENT_USER_ID)
 
   // "Pago", "Pendente" e a barra acompanham as formas que já caíram
   const paid = payments.slice(0, droppedCount).reduce((sum, payment) => sum + payment.amount, 0)
@@ -86,8 +90,9 @@ export default function Paid() {
 
             <FallingShapes
               payments={payments}
-              // só a sua forma sai do círculo do Pix (sem parte a pagar, ela nem aparece)
-              entry={payments[0]?.userId === CURRENT_USER_ID ? entry : null}
+              landedCount={landedCount}
+              // só a sua forma sai do círculo do Pix, e só se vier logo depois de quem já pagou
+              entry={myIndex === landedCount ? entry : null}
               onDrop={setDroppedCount}
             />
 

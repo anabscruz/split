@@ -9,7 +9,7 @@ export const CURRENT_USER_ID = 'me'
 // Pessoas que estão no evento (dados fictícios).
 export const users = [
   { id: 'u1', name: 'Lucas Santos', avatar: lucas },
-  { id: 'u2', name: 'Bruna Gonçalvez', avatar: bruna },
+  { id: 'u2', name: 'Bruna Gonçalves', avatar: bruna },
   { id: CURRENT_USER_ID, name: 'Você', avatar: me },
   { id: 'u4', name: 'Ana Silva', avatar: ana },
 ]

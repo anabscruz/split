@@ -7,10 +7,11 @@ import { getBill, getPaymentStatus } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
 import { CURRENT_USER_ID, users } from '@/mocks/users'
 import { createShape, radiusForAmount } from '@/pages/Paid/shapes'
-import { randomWeights, splitPayments } from '@/pages/Paid/splitPayments'
 import { formatCurrency } from '@/utils/formatCurrency'
-import { getBillTotal, getMyItems, getMyTotals } from '@/utils/myBill'
+import { getMyItems, getMyTotals } from '@/utils/myBill'
 import { buildPixPayload } from '@/utils/pixPayload'
+import { getInitialProgress, splitPayments } from '@/utils/payments'
+import { getJourney } from '@/state/journey'
 import PixQrCode from './PixQrCode'
 import styles from './PixPayment.module.css'
 
@@ -72,10 +73,9 @@ export default function PixPayment() {
     if (!screenRef.current || !qrRef.current) return
     const screenBox = screenRef.current.getBoundingClientRect()
     const qrBox = qrRef.current.getBoundingClientRect()
-    // os valores das outras pessoas são sorteados já aqui, para saber o tamanho exato
-    // da sua forma em /pago: o círculo encolhe até ele, e a troca de tela não aparece
-    const weights = randomWeights(8)
-    const payments = splitPayments(status.payments, total, getBillTotal(bill), weights)
+    // os valores de todos são calculados já aqui, para saber o tamanho exato da sua forma
+    // em /pago: o círculo encolhe até ele, e a troca de tela não aparece
+    const payments = splitPayments(status.payments, total, bill, getJourney())
     const mine = payments.find((payment) => payment.userId === CURRENT_USER_ID)
     const maxAmount = Math.max(...payments.map((payment) => payment.amount))
     const shape = mine
@@ -88,7 +88,6 @@ export default function PixPayment() {
           x: qrBox.left + qrBox.width / 2 - screenBox.left,
           y: qrBox.top + qrBox.height / 2 - screenBox.top,
           shape,
-          weights,
         },
     )
   }
@@ -128,7 +127,6 @@ export default function PixPayment() {
             : {
                 entry: { x: burst.x, y: burst.y - BURST_LIFT, size: burst.shape.size },
                 preloaded: { bill, status },
-                weights: burst.weights,
               },
         }),
       reducedMotion ? 1200 : BURST_DURATION,
@@ -156,7 +154,7 @@ export default function PixPayment() {
         <BillHeader
           title={bill.title}
           amount={total}
-          progress={bill.progress}
+          progress={getInitialProgress(bill, getJourney())}
           onAmountClick={isConfirmed ? undefined : () => navigate('/pagamento')}
         />
 

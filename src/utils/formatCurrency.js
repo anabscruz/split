@@ -12,3 +12,8 @@ const currency = new Intl.NumberFormat('pt-BR', {
 export function formatCurrency(value) {
   return currency.format(Math.round(value * 100) / 100)
 }
+
+/** Preço de um item: "Cortesia" quando o restaurante não cobrou. */
+export function formatItemPrice(item, value = item.price) {
+  return item.courtesy ? 'Cortesia' : formatCurrency(value)
+}

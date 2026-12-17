@@ -17,12 +17,14 @@ const DROP_X = [0.62, 0.22, 0.82, 0.45, 0.3, 0.7]
  * Formas que caem do topo e se empilham no fundo, com física real (Matter.js).
  * Cada forma leva a foto de quem pagou e o valor; quanto maior o valor, maior a forma.
  * Dá para pegar as formas com o mouse ou o dedo, arrastar e arremessar.
- * @param {{ x: number, y: number, size: number }} [entry] Onde a primeira forma já está quando
+ * @param {number} [landedCount] Quantas das primeiras formas já estão no chão quando a tela
+ *   abre (quem pagou antes de você).
+ * @param {{ x: number, y: number, size: number }} [entry] Onde a forma seguinte já está quando
  *   a tela abre (o círculo da confirmação do Pix): ela cai dali, sem esperar, e cresce do
  *   tamanho `size` (diâmetro, em px) até o seu tamanho na tela.
  * @param {(count: number) => void} [onDrop] Chamado a cada forma que entra, com quantas já caíram.
  */
-export default function FallingShapes({ payments, entry, onDrop }) {
+export default function FallingShapes({ payments, landedCount = 0, entry, onDrop }) {
   const containerRef = useRef(null)
   const elementsRef = useRef([])
   const onDropRef = useRef(onDrop)
@@ -89,10 +91,13 @@ export default function FallingShapes({ payments, entry, onDrop }) {
       if (!element) return
       const width = container.clientWidth
       const payment = payments[index]
-      const fromEntry = index === 0 && entry
+      const fromEntry = index === landedCount && entry
       const x = fromEntry ? entry.x : DROP_X[index % DROP_X.length] * width
       const shape = createShape(payment.shape, x, 0, radiusForAmount(payment.amount, maxAmount))
-      if (fromEntry) {
+      if (index < landedCount) {
+        // já pagou antes: começa parada no chão
+        Body.setPosition(shape.body, { x, y: container.clientHeight - shape.size / 2 })
+      } else if (fromEntry) {
         // continua de onde o círculo do Pix parou, reto, só caindo
         Body.setPosition(shape.body, { x, y: entry.y })
       } else {
@@ -124,8 +129,10 @@ export default function FallingShapes({ payments, entry, onDrop }) {
       render()
     } else {
       payments.forEach((_, index) => {
-        // a forma vinda do Pix entra na hora; as demais seguem o ritmo de sempre
-        const delay = index === 0 && entry ? 0 : FIRST_DROP_DELAY + index * DROP_INTERVAL
+        // quem já pagou e a forma vinda do Pix entram na hora; as demais seguem o ritmo de sempre
+        const waiting = index - landedCount - (entry ? 1 : 0)
+        const slot = entry ? waiting + 1 : waiting // depois da sua forma, espera a vez dela
+        const delay = waiting < 0 ? 0 : FIRST_DROP_DELAY + slot * DROP_INTERVAL
         timers.push(setTimeout(() => drop(index), delay))
       })
     }
@@ -144,7 +151,7 @@ export default function FallingShapes({ payments, entry, onDrop }) {
       Composite.clear(engine.world, false)
       Engine.clear(engine)
     }
-  }, [payments, entry])
+  }, [payments, landedCount, entry])
 
   const maxAmount = getMaxAmount(payments)
 
@@ -158,7 +165,7 @@ export default function FallingShapes({ payments, entry, onDrop }) {
           }}
           payment={payment}
           radius={radiusForAmount(payment.amount, maxAmount)}
-          entrySize={index === 0 ? entry?.size : undefined}
+          entrySize={index === landedCount ? entry?.size : undefined}
         />
       ))}
     </div>
