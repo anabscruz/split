@@ -101,7 +101,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 191px;
+  gap: 16px;
+  /* com 4 fotos, o botão de adicionar fica a 36px delas; com mais, a linha cresce */
+  min-width: 191px;
 }
 
 .avatars {
@@ -111,26 +113,13 @@
   list-style: none;
 }
 
-/* sobreposição: cada avatar avança 35px; o da esquerda fica por cima */
+/* sobreposição: cada avatar avança 25px; o da esquerda fica por cima (z-index no JSX) */
 .avatars li {
   position: relative;
 }
 
 .avatars li + li {
   margin-left: -15px;
-}
-
-.avatars li:nth-child(1) {
-  z-index: 4;
-}
-.avatars li:nth-child(2) {
-  z-index: 3;
-}
-.avatars li:nth-child(3) {
-  z-index: 2;
-}
-.avatars li:nth-child(4) {
-  z-index: 1;
 }
 
 .more {

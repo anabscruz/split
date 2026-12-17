@@ -1,7 +1,8 @@
 // Dados gerais da conta usada nas telas de conferência e pagamento.
 // A história segue a foto da nota (src/assets/photos/receipt.jpg): almoço de 7 pessoas.
-// Quatro usam o app (Você, Lucas, Bruna e Ana, em ./users.js) e três não:
-// a pessoa que divide a costela com o Lucas, o filho da Bruna e mais uma.
+// Só quem usa o app participa da divisão e aparece nas telas: Você, Lucas, Bruna e Ana
+// (./users.js). As outras três (quem divide a costela com o Lucas, o filho da Bruna e
+// mais uma) têm o consumo pago por elas.
 // Os itens consumidos ficam em ./items.json: um por produto, com a quantidade da nota
 // e o valor unitário. Ao adicionar, cada pessoa escolhe quantas unidades consumiu.
 // Subtotal: R$ 479,90 (o sorvete saiu de cortesia, como o desconto da nota; pão e refis,
@@ -16,8 +17,6 @@ export const bill = {
   // na jornada 2, quem enviou a nota: já pagou a parte dele antes de você chegar
   // (a linha embaixo do header começa com esse valor e a forma dele já está em /pago)
   sentBy: 'u1',
-  // pessoas no almoço que não usam o app (o "+3" ao lado dos avatares): 4 + 3 = 7 lugares
-  guestsWithoutApp: 3,
   // itens que já estariam na sua conta ao abrir a conferência, por exemplo:
   // { itemId: 'fries', sharedWith: ['u1', 'u2'] }
   // { itemId: 'cha-de-limao', quantity: 2 }

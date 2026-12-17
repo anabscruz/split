@@ -46,7 +46,7 @@ export function playIntro(screen, rects, onCtaGone) {
   // título: de 32px no centro para 20px no header
   flip(query('header h1'), rects.title, MOVE, true)
 
-  // fotos: todas juntas, como um bloco, com o "+3" de quem está sem o app
+  // fotos: todas juntas, como um bloco, com o "+N" quando há mais de 5 pessoas
   const groupDelay = 60
   for (const element of screen.querySelectorAll('[data-flip^="avatar-"]')) {
     flip(element, rects[element.dataset.flip], { ...MOVE, delay: groupDelay })

@@ -5,6 +5,7 @@ import BillHeader from '@/components/ui/BillHeader'
 import BottomNav from '@/components/ui/BottomNav'
 import Button from '@/components/ui/Button'
 import { getBill, getEventPeople, getUsers } from '@/services/api'
+import { getAvatarStack } from '@/utils/avatarStack'
 import BalloonShapes from './BalloonShapes'
 import { playIntro } from './introAnimation'
 import styles from './ReadBill.module.css'
@@ -88,6 +89,7 @@ export default function ReadBill() {
   }
 
   const { bill, users } = data
+  const avatars = getAvatarStack(users)
   const ctaRect = intro?.rects.cta
 
   return (
@@ -100,18 +102,19 @@ export default function ReadBill() {
 
         <main className={styles.content}>
           <ul className={styles.avatars} aria-label="Pessoas na conta">
-            {users.map((user) => (
+            {avatars.visible.map((user) => (
               <li key={user.id} data-flip={`avatar-${user.id}`}>
                 <img src={user.avatar} alt={user.name} className={styles.avatar} />
               </li>
             ))}
-            {bill.guestsWithoutApp > 0 && (
+            {/* mais de 5 pessoas: o restante vira um "+N", como na home */}
+            {avatars.hiddenCount > 0 && (
               <li
                 className={styles.more}
-                aria-label={`Mais ${bill.guestsWithoutApp} pessoas`}
+                aria-label={`Mais ${avatars.hiddenCount} pessoas`}
                 data-flip="more"
               >
-                +{bill.guestsWithoutApp}
+                +{avatars.hiddenCount}
               </li>
             )}
           </ul>
