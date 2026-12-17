@@ -64,13 +64,12 @@ export default function Paid() {
       <main className={styles.screen} aria-busy={!data}>
         {data && (
           <>
-            {/* header das outras telas, sem a sua parte: a barra cresce a cada pagamento */}
+            {/* header das outras telas, com a sua parte: a barra cresce a cada pagamento */}
             <div className={styles.header}>
-              <BillHeader title={data.bill.title} progress={progress} />
+              <BillHeader title={data.bill.title} amount={myTotal} progress={progress} />
             </div>
 
             <section className={styles.summary} data-enter={entry ? 'true' : undefined}>
-              <h1 className={styles.title}>{data.bill.title}</h1>
               <dl className={styles.totals}>
                 <div className={styles.row}>
                   <dt>Pago</dt>
