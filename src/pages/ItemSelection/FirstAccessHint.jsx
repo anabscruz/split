@@ -4,8 +4,8 @@ import styles from './FirstAccessHint.module.css'
 const STORAGE_KEY = 'split:review-hint-seen'
 
 /**
- * Dica do primeiro acesso à conferência: escurece a tela, explica o gesto e mostra
- * uma mão tocando. Some com qualquer toque (ou Esc / Enter) e não volta nesta sessão.
+ * Dica do primeiro acesso à conferência: escurece a tela e mostra uma mão tocando,
+ * com a explicação do gesto logo abaixo. Some com qualquer toque (ou Esc / Enter) e não volta nesta sessão.
  */
 export default function FirstAccessHint() {
   const [isOpen, setIsOpen] = useState(() => !sessionStorage.getItem(STORAGE_KEY))
@@ -39,10 +39,6 @@ export default function FirstAccessHint() {
       }}
       aria-label="Toque os itens que você consumiu para adicionar à sua conta. Toque para começar."
     >
-      <span className={styles.card}>
-        Toque os itens que você consumiu para adicionar à sua conta
-      </span>
-
       <span className={styles.gesture} aria-hidden="true">
         <span className={styles.ripple} />
         <svg className={styles.hand} viewBox="5 5 15 19" width="44" height="56">
@@ -55,6 +51,10 @@ export default function FirstAccessHint() {
             strokeLinejoin="round"
           />
         </svg>
+      </span>
+
+      <span className={styles.card}>
+        Toque os itens que você consumiu para adicionar à sua conta
       </span>
     </button>
   )
