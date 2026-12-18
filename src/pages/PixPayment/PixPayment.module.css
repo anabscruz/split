@@ -18,6 +18,9 @@
 }
 
 .content {
+  /* na frente da forma que quica no fundo (o header e a navegação já ficam) */
+  position: relative;
+  z-index: 1;
   flex: 1;
   overflow-y: auto;
   display: flex;

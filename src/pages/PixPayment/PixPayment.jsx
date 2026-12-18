@@ -12,6 +12,7 @@ import { getMyItems, getMyTotals } from '@/utils/myBill'
 import { buildPixPayload } from '@/utils/pixPayload'
 import { getInitialProgress, splitPayments } from '@/utils/payments'
 import { getJourney } from '@/state/journey'
+import BouncingShape from './BouncingShape'
 import PixQrCode from './PixQrCode'
 import styles from './PixPayment.module.css'
 
@@ -150,6 +151,7 @@ export default function PixPayment() {
   return (
     <div className={styles.page}>
       <div ref={screenRef} className={styles.screen}>
+        <BouncingShape isLeaving={isConfirmed} />
         <BillHeader
           title={bill.title}
           amount={total}
