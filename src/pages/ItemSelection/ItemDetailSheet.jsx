@@ -94,13 +94,12 @@ export default function ItemDetailSheet({
     >
       {hasUnits ? (
         <>
-          <div className={styles.unitsTop}>
-            <span className={styles.unitsBadge} aria-label={`${item.quantity} unidades na nota`}>
-              {item.quantity}
-            </span>
+          {/* a quantidade aparece no label sobre a foto; aqui fica só para leitores de tela */}
+          <div className={styles.top}>
             <div className={styles.info}>
-              <h2 id="item-detail-title" className={styles.unitsName}>
+              <h2 id="item-detail-title" className={styles.name}>
                 {item.name}
+                <span className={styles.srOnly}>, {item.quantity} unidades na nota</span>
               </h2>
               <p className={styles.price}>{formatItemPrice(item, item.price * item.quantity)}</p>
             </div>

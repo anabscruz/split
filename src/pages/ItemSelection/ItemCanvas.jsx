@@ -203,6 +203,8 @@ export default function ItemCanvas({ items, tags, focusedId, onFocus, onNavigate
                 transform: transform
                   ? `translate(${transform.x}px, ${transform.y}px) translate(-50%, -50%) scale(${transform.scale})`
                   : undefined,
+                // o label de quantidade desfaz a escala do item em foco: fica sempre do mesmo tamanho
+                '--focus-scale': transform?.scale ?? 1,
               }}
             >
               <div className={styles.float} style={getFloatTiming(index)}>
@@ -231,6 +233,12 @@ export default function ItemCanvas({ items, tags, focusedId, onFocus, onNavigate
                     </span>
                   )}
                 </button>
+                {/* item aberto com mais de uma unidade na nota: a quantidade sobre a foto */}
+                {isFocused && item.quantity > 1 && (
+                  <span className={`${styles.tag} ${styles.quantityTag}`} aria-hidden="true">
+                    {item.quantity} unidades
+                  </span>
+                )}
                 {tag && (
                   <span className={styles.tag} data-hidden={isFocused} aria-hidden="true">
                     <img src={tag.avatar} alt="" className={styles.tagAvatar} />

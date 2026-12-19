@@ -120,6 +120,21 @@
   transition: opacity 0.2s ease;
 }
 
+/* quantidade do item aberto: no alto da foto, à direita, com a mesma altura da tag de dono
+   (38px). A foto em foco é ampliada; o label desfaz essa escala para manter o tamanho e entra
+   depois que o item chega ao centro. */
+.quantityTag {
+  top: 12px;
+  right: 16px;
+  bottom: auto;
+  left: auto;
+  padding: 8px 12px;
+  min-height: 38px;
+  transform-origin: top right;
+  scale: calc(1 / var(--focus-scale, 1));
+  animation-delay: 0.5s;
+}
+
 /* no item em foco, o card de detalhes já mostra tudo */
 .tag[data-hidden='true'] {
   opacity: 0;
