@@ -110,13 +110,18 @@ export default function Home() {
                 </li>
               )}
             </ul>
+          </div>
+        )}
 
+        {/* mesmo lugar do botão principal das outras telas (24px das bordas e da base) */}
+        {data && (
+          <div className={styles.cta}>
             {journey === 'join' ? (
-              <Button fullWidth className={styles.cta} onClick={goToReview}>
+              <Button fullWidth onClick={goToReview}>
                 Calcular minha parte
               </Button>
             ) : (
-              <Button fullWidth className={styles.cta} onClick={goToReading} data-flip="cta">
+              <Button fullWidth onClick={goToReading} data-flip="cta">
                 Enviar nota
               </Button>
             )}

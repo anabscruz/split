@@ -62,11 +62,10 @@
 }
 
 /* ---------- Conteúdo ---------- */
-/* título e fotos alinhados ao meio da tela; o botão fica 100px acima da base */
+/* título e fotos alinhados ao meio da tela */
 .content {
   position: absolute;
   top: calc(50% - 187px);
-  bottom: 100px;
   left: 29px;
   right: 29px;
   z-index: 1;
@@ -123,6 +122,11 @@
   font-weight: 300;
 }
 
+/* botão principal no mesmo lugar das outras telas (ver BottomNav) */
 .cta {
-  margin-top: auto;
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  z-index: 2;
 }
