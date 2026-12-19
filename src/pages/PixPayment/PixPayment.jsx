@@ -27,11 +27,6 @@ const BURST_SIZE = 297 // diâmetro do círculo, em px
 const BURST_LIFT = 110 // quanto o círculo sobe antes de cair, em px
 const BURST_DURATION = 3050 // ms até ir para a tela /pago (fim da subida)
 
-const WALLETS = [
-  { id: 'google-pay', label: 'Pagar Google Pay' },
-  { id: 'apple-pay', label: 'Pagar Apple Pay' },
-]
-
 const me = users.find((user) => user.id === CURRENT_USER_ID)
 
 /** Pagamento com Pix: QR code, "copia e cola" e a confirmação animada. */
@@ -40,8 +35,6 @@ export default function PixPayment() {
   const [bill, setBill] = useState(null)
   // quem já pagou: carregado aqui para a tela /pago abrir sem esperar
   const [status, setStatus] = useState(null)
-  // o Pix é a forma padrão; "Mudar forma de pagamento" mostra as carteiras digitais
-  const [showWallets, setShowWallets] = useState(false)
   const [copied, setCopied] = useState(false)
   // posição do círculo de confirmação (centro do QR code); null enquanto aguarda o pagamento
   const [burst, setBurst] = useState(null)
@@ -157,14 +150,10 @@ export default function PixPayment() {
 
         <main className={styles.content} data-confirmed={isConfirmed} inert={isConfirmed}>
           <div className={styles.status} role="status">
-            {showWallets && !isConfirmed ? (
-              <p className={styles.value}>Valor: {formatCurrency(total)}</p>
-            ) : (
-              <p className={styles.chip} data-confirmed={isConfirmed}>
-                <span className={styles.dot} aria-hidden="true" />
-                {isConfirmed ? 'Pagamento confirmado' : 'Aguardando pagamento'}
-              </p>
-            )}
+            <p className={styles.chip} data-confirmed={isConfirmed}>
+              <span className={styles.dot} aria-hidden="true" />
+              {isConfirmed ? 'Pagamento confirmado' : 'Aguardando pagamento'}
+            </p>
           </div>
 
           <div className={styles.code}>
@@ -173,24 +162,17 @@ export default function PixPayment() {
             </div>
             <p className={styles.expires}>Esse código expira em 12 minutos</p>
           </div>
-
-          <div className={styles.actions}>
-            <Button fullWidth onClick={copyCode} aria-live="polite">
-              {copied ? 'Código copiado' : 'Copiar código pix'}
-            </Button>
-            {showWallets ? (
-              WALLETS.map((wallet) => (
-                <Button key={wallet.id} variant="secondary" fullWidth onClick={confirmPayment}>
-                  {wallet.label}
-                </Button>
-              ))
-            ) : (
-              <button type="button" className={styles.link} onClick={() => setShowWallets(true)}>
-                Mudar forma de pagamento
-              </button>
-            )}
-          </div>
         </main>
+
+        {/* copiar código no lugar do botão principal das outras telas; Google Pay logo acima */}
+        <div className={styles.actions} data-confirmed={isConfirmed} inert={isConfirmed}>
+          <Button variant="secondary" fullWidth onClick={confirmPayment}>
+            Pagar com Google Pay
+          </Button>
+          <Button fullWidth onClick={copyCode} aria-live="polite">
+            {copied ? 'Código copiado' : 'Copiar código pix'}
+          </Button>
+        </div>
 
         {burst && (
           <div

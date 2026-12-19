@@ -26,11 +26,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* embaixo, espaço para a navegação fixa não cobrir os botões */
-  padding: 68px 24px 96px;
+  /* embaixo, espaço para os dois botões fixos não cobrirem o conteúdo */
+  padding: 68px 24px 160px;
 }
 
-/* selo "Aguardando pagamento" ou o valor: mesma altura, para o QR code não pular */
+/* selo "Aguardando pagamento" */
 .status {
   display: flex;
   align-items: center;
@@ -67,12 +67,6 @@
   box-shadow: 0 0 0 3px rgb(125 255 155 / 0.3);
 }
 
-.value {
-  font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 28px;
-}
-
 .code {
   display: flex;
   flex-direction: column;
@@ -101,30 +95,17 @@
   line-height: 20px;
 }
 
+/* botões fixos na base: o de copiar fica no lugar do botão principal das outras telas
+   (24px das bordas e da base, como o BottomNav) */
 .actions {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  width: 100%;
-  margin-top: 64px;
-}
-
-/* link verde, sem contorno: troca o link pelas carteiras digitais */
-.link {
-  padding: 4px 8px;
-  border: none;
-  background: none;
-  color: #7dff9b;
-  font-family: var(--font-display);
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.link:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-  border-radius: 4px;
+  gap: 16px;
 }
 
 /* ---------- Confirmação ----------
@@ -137,7 +118,8 @@
    2,35s o círculo sobe encolhendo, desacelera até parar no alto e a tela segue
          para /pago, onde ele começa a cair do mesmo ponto, já no tamanho final */
 
-.content[data-confirmed='true'] > * {
+.content[data-confirmed='true'] > *,
+.actions[data-confirmed='true'] {
   animation: fade-out 0.4s ease-in-out 0.4s both;
 }
 
@@ -265,7 +247,8 @@
     display: none;
   }
 
-  .content[data-confirmed='true'] > * {
+  .content[data-confirmed='true'] > *,
+  .actions[data-confirmed='true'] {
     animation: none;
     opacity: 0.1;
   }
