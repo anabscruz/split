@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import addPersonIcon from '@/assets/icons/add-person.svg'
-import checkIcon from '@/assets/icons/check.svg'
+import checkCircleIcon from '@/assets/icons/check-circle.svg'
 import closeIcon from '@/assets/icons/close-small.svg'
 import minusIcon from '@/assets/icons/minus.svg'
 import Button from '@/components/ui/Button'
@@ -11,8 +11,8 @@ import styles from './ItemDetailSheet.module.css'
 /**
  * Card na base da tela com os detalhes do item em foco.
  *
- * Item com uma unidade: o botão "+" abre a lista das outras pessoas do evento (o card cresce
- * para cima); tocar numa pessoa inclui (ou tira) ela da divisão do item.
+ * Item com uma unidade: o card já abre com a lista das pessoas do evento; tocar numa pessoa
+ * inclui (ou tira) ela da divisão do item.
  *
  * Item com mais de uma unidade na nota: o card pergunta como adicionar.
  * - "Selecionar quantidade": escolhe quantas unidades você consumiu;
@@ -23,6 +23,8 @@ import styles from './ItemDetailSheet.module.css'
  * @param {{ phase: 'enter' | 'exit', step: 1 | -1 } | null} slide Troca de item por swipe: o card
  *   sai para o lado do gesto (exit) ou entra pelo lado oposto (enter). Sem ele, sobe da base.
  * @param {() => void} onSlideEnd Chamado quando a saída lateral termina.
+ * @param {(height: number) => void} [onHeightChange] Altura do card sempre que ela muda
+ *   (ex.: a lista de pessoas abrindo), para a foto do item ficar acima dele.
  */
 export default function ItemDetailSheet({
   item,
@@ -32,12 +34,11 @@ export default function ItemDetailSheet({
   people,
   sharedWithIds,
   onTogglePerson,
-  isPeopleOpen,
-  onTogglePeople,
   onConfirm,
   onClose,
   slide = null,
   onSlideEnd,
+  onHeightChange,
 }) {
   const isExiting = slide?.phase === 'exit'
   const sheetRef = useRef(null)
@@ -45,6 +46,16 @@ export default function ItemDetailSheet({
   // etapas do item com várias unidades: 'choose' → 'quantity' | 'split'
   const [step, setStep] = useState('choose')
   const [quantity, setQuantity] = useState(addedQuantity)
+
+  // avisa a altura do card a cada mudança (inclusive durante a animação da lista)
+  useLayoutEffect(() => {
+    const sheet = sheetRef.current
+    if (!sheet || !onHeightChange) return
+    onHeightChange(sheet.offsetHeight)
+    const observer = new ResizeObserver(() => onHeightChange(sheet.offsetHeight))
+    observer.observe(sheet)
+    return () => observer.disconnect()
+  }, [onHeightChange])
 
   // leva o foco do teclado para o card e permite fechar com Esc
   useEffect(() => {
@@ -63,9 +74,6 @@ export default function ItemDetailSheet({
       people={people}
       sharedWithIds={sharedWithIds}
       onTogglePerson={onTogglePerson}
-      isPeopleOpen={isPeopleOpen}
-      onTogglePeople={onTogglePeople}
-      centered={hasUnits}
     />
   )
 
@@ -183,7 +191,6 @@ export default function ItemDetailSheet({
             </div>
             <CloseButton onClose={onClose} />
           </div>
-          <hr className={styles.divider} />
 
           <div className={styles.bottom}>
             {sharing}
@@ -210,18 +217,11 @@ function CloseButton({ onClose }) {
 }
 
 /**
- * Você e as pessoas que dividem o item; o "+" abre a lista das pessoas do evento.
- * Na lista, as pessoas incluídas ficam sempre no início, na ordem em que foram escolhidas.
+ * Lista de quem divide o item: uma linha por pessoa, com o marcador à direita.
+ * "Você" vem sempre primeiro e marcado; as pessoas incluídas vêm logo depois, na ordem
+ * em que foram escolhidas.
  */
-function SharePeople({
-  currentUser,
-  people,
-  sharedWithIds,
-  onTogglePerson,
-  isPeopleOpen,
-  onTogglePeople,
-  centered,
-}) {
+function SharePeople({ currentUser, people, sharedWithIds, onTogglePerson }) {
   const sharedWith = sharedWithIds
     .map((id) => people.find((person) => person.id === id))
     .filter(Boolean)
@@ -232,67 +232,45 @@ function SharePeople({
   const flip = useFlipReorder(orderedPeople.map((person) => person.id).join(','))
 
   return (
-    <div className={styles.shareBlock}>
-      <div className={styles.sharing} data-centered={centered}>
-        {/* Você e as pessoas que dividem o item, sobrepostas */}
-        <ul className={styles.sharedWith} aria-label="Dividindo este item">
-          {[currentUser, ...sharedWith].map((person, index, list) => (
-            // a foto mais à esquerda fica por cima
-            <li
-              key={person.id}
-              className={styles.sharedPerson}
-              style={{ zIndex: list.length - index }}
-            >
-              <img src={person.avatar} alt={person.name} className={styles.avatar} />
-            </li>
-          ))}
-        </ul>
-        <button
-          type="button"
-          className={styles.addPerson}
-          onClick={onTogglePeople}
-          aria-label={isPeopleOpen ? 'Fechar lista de pessoas' : 'Adicionar pessoas'}
-          aria-expanded={isPeopleOpen}
-          aria-controls="event-people"
-        >
-          <img src={addPersonIcon} alt="" />
-        </button>
-      </div>
-
-      {/* A lista abre com a altura crescendo aos poucos (grid 0fr → 1fr). */}
-      <div className={styles.peopleReveal} data-open={isPeopleOpen} inert={!isPeopleOpen}>
-        <div className={styles.peopleClip}>
-          <ul id="event-people" className={styles.people} aria-label="Pessoas no evento">
-            {orderedPeople.map((person, index) => {
-              const isShared = sharedWithIds.includes(person.id)
-              return (
-                <li key={person.id} className={styles.person} style={{ '--i': index }}>
-                  <button
-                    type="button"
-                    ref={flip.register(person.id)}
-                    className={styles.personButton}
-                    aria-pressed={isShared}
-                    onClick={() => {
-                      flip.capture()
-                      onTogglePerson(person.id)
-                    }}
-                  >
-                    <span className={styles.personPhoto}>
-                      <img src={person.avatar} alt="" className={styles.avatar} />
-                      {isShared && (
-                        <span className={styles.check}>
-                          <img src={checkIcon} alt="" />
-                        </span>
-                      )}
-                    </span>
-                    <span className={styles.personName}>{person.name}</span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
+    <ul className={styles.people} aria-label="Dividir com">
+      <li className={styles.person} style={{ '--i': 0 }}>
+        <div className={styles.personRow}>
+          <img src={currentUser.avatar} alt="" className={styles.personAvatar} />
+          <span className={styles.personName}>Você</span>
+          <Marker checked />
         </div>
-      </div>
-    </div>
+      </li>
+      {orderedPeople.map((person, index) => {
+        const isShared = sharedWithIds.includes(person.id)
+        return (
+          <li key={person.id} className={styles.person} style={{ '--i': index + 1 }}>
+            <button
+              type="button"
+              ref={flip.register(person.id)}
+              className={styles.personRow}
+              aria-pressed={isShared}
+              aria-label={person.name}
+              onClick={() => {
+                flip.capture()
+                onTogglePerson(person.id)
+              }}
+            >
+              <img src={person.avatar} alt="" className={styles.personAvatar} />
+              <span className={styles.personName}>{person.name.split(' ')[0]}</span>
+              <Marker checked={isShared} />
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** Marcador redondo: verde com check quando a pessoa está na divisão, só o contorno quando não. */
+function Marker({ checked }) {
+  return (
+    <span className={styles.marker} data-checked={checked} aria-hidden="true">
+      {checked && <img src={checkCircleIcon} alt="" width="24" height="24" />}
+    </span>
   )
 }

@@ -21,7 +21,8 @@ export default function ItemSelection() {
   const [bill, setBill] = useState(preloaded?.bill ?? null)
   const [people, setPeople] = useState(preloaded?.people ?? null)
   const [focusedId, setFocusedId] = useState(null)
-  const [isPeopleOpen, setIsPeopleOpen] = useState(false)
+  // altura do card do item em foco: a foto fica no espaço livre acima dele
+  const [sheetHeight, setSheetHeight] = useState(null)
   // troca de item por swipe: o card anterior sai para o lado do gesto e o novo entra pelo outro
   // ({ exitingId, step }, step 1 = próximo item, -1 = anterior)
   const [sheetSwap, setSheetSwap] = useState(null)
@@ -50,19 +51,16 @@ export default function ItemSelection() {
   }, [preloaded])
 
   const openFocus = useCallback((id) => {
-    setIsPeopleOpen(false)
     setSheetSwap(null)
     setFocusedId(id)
   }, [])
 
   function swipeToItem(id, step) {
-    setIsPeopleOpen(false)
     setSheetSwap({ exitingId: focusedId, step })
     setFocusedId(id)
   }
 
   const closeFocus = useCallback(() => {
-    setIsPeopleOpen(false)
     setSheetSwap(null)
     setFocusedId(null)
   }, [])
@@ -134,7 +132,7 @@ export default function ItemSelection() {
           focusedId={focusedId}
           onFocus={openFocus}
           onNavigate={swipeToItem}
-          isSheetExpanded={isPeopleOpen}
+          sheetHeight={sheetHeight}
         />
 
         {/* setas só aparecem enquanto dá para navegar pelo mural (nenhum item em foco) */}
@@ -151,8 +149,6 @@ export default function ItemSelection() {
             key={exitingItem.id}
             {...sheetProps(exitingItem)}
             onTogglePerson={() => {}}
-            isPeopleOpen={false}
-            onTogglePeople={() => {}}
             onConfirm={() => {}}
             slide={{ phase: 'exit', step: sheetSwap.step }}
             // tira só o card que saiu: o novo mantém a animação de entrada até o fim
@@ -165,9 +161,8 @@ export default function ItemSelection() {
             key={focusedItem.id}
             {...sheetProps(focusedItem)}
             onTogglePerson={(personId) => toggleSharePerson(focusedId, personId)}
-            isPeopleOpen={isPeopleOpen}
-            onTogglePeople={() => setIsPeopleOpen((open) => !open)}
             onConfirm={confirmFocusedItem}
+            onHeightChange={setSheetHeight}
             slide={sheetSwap ? { phase: 'enter', step: sheetSwap.step } : null}
           />
         )}

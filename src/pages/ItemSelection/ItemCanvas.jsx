@@ -17,14 +17,7 @@ const SWIPE_VELOCITY = 0.5 // px/ms: um arremesso rápido também troca
  * Cada item pode ter uma tag (quem está editando ou de quem ele é); itens de outras
  * pessoas ficam esmaecidos, não abrem e são pulados na navegação.
  */
-export default function ItemCanvas({
-  items,
-  tags,
-  focusedId,
-  onFocus,
-  onNavigate,
-  isSheetExpanded,
-}) {
+export default function ItemCanvas({ items, tags, focusedId, onFocus, onNavigate, sheetHeight }) {
   const worldSize = getWorldSize(items.length)
   const isFocusing = focusedId !== null
   const { viewportRef, contentRef, wasDraggedRef, freeze } = useInertialPan(worldSize, {
@@ -44,9 +37,7 @@ export default function ItemCanvas({
     items.map((item, index) => [item.id, getItemPosition(index)]),
   )
   const transforms =
-    isFocusing && snapshot
-      ? getFocusTransforms(focusedId, snapshot, positions, isSheetExpanded)
-      : null
+    isFocusing && snapshot ? getFocusTransforms(focusedId, snapshot, positions, sheetHeight) : null
   if (transforms) {
     transforms[focusedId].x += dragX
     if (exiting && exiting.id !== focusedId) {
@@ -54,7 +45,7 @@ export default function ItemCanvas({
         positions[exiting.id],
         snapshot,
         exiting.size,
-        isSheetExpanded,
+        sheetHeight,
         exiting.offsetX,
       )
     }
