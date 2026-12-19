@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import BillHeader from '@/components/ui/BillHeader'
-import BottomNav from '@/components/ui/BottomNav'
 import Button from '@/components/ui/Button'
 import { getBill, getPaymentStatus } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
@@ -10,7 +9,7 @@ import { createShape, radiusForAmount } from '@/pages/Paid/shapes'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { getMyItems, getMyTotals } from '@/utils/myBill'
 import { buildPixPayload } from '@/utils/pixPayload'
-import { getInitialProgress, splitPayments } from '@/utils/payments'
+import { splitPayments } from '@/utils/payments'
 import { getJourney } from '@/state/journey'
 import BouncingShape from './BouncingShape'
 import PixQrCode from './PixQrCode'
@@ -152,12 +151,9 @@ export default function PixPayment() {
     <div className={styles.page}>
       <div ref={screenRef} className={styles.screen}>
         <BouncingShape isLeaving={isConfirmed} />
-        <BillHeader
-          title={bill.title}
-          amount={total}
-          progress={getInitialProgress(bill, getJourney())}
-          onAmountClick={isConfirmed ? undefined : () => navigate('/pagamento')}
-        />
+        <div inert={isConfirmed}>
+          <BillHeader title={bill.title} onBack={() => navigate('/pagamento')} />
+        </div>
 
         <main className={styles.content} data-confirmed={isConfirmed} inert={isConfirmed}>
           <div className={styles.status} role="status">
@@ -195,10 +191,6 @@ export default function PixPayment() {
             )}
           </div>
         </main>
-
-        <div className={styles.nav} data-confirmed={isConfirmed} inert={isConfirmed}>
-          <BottomNav backLabel="Voltar para o resumo" onBack={() => navigate('/pagamento')} />
-        </div>
 
         {burst && (
           <div

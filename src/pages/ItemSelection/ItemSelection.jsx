@@ -7,7 +7,6 @@ import useSplitSelection from '@/state/useSplitSelection'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { getMyItems, getMyTotals } from '@/utils/myBill'
 import { getJourney } from '@/state/journey'
-import { getInitialProgress } from '@/utils/payments'
 import FirstAccessHint from './FirstAccessHint'
 import ItemCanvas from './ItemCanvas'
 import ItemDetailSheet from './ItemDetailSheet'
@@ -126,10 +125,7 @@ export default function ItemSelection() {
       <div className={styles.screen}>
         <BillHeader
           title={bill.title}
-          amount={myTotal}
-          progress={getInitialProgress(bill, getJourney())}
-          // com R$ 0,00 não há o que pagar: o valor fica só informativo
-          onAmountClick={hasAmount ? goToPayment : undefined}
+          onBack={() => navigate(getJourney() === 'join' ? '/' : '/leitura')}
         />
 
         <ItemCanvas
@@ -143,8 +139,6 @@ export default function ItemSelection() {
 
         {/* setas só aparecem enquanto dá para navegar pelo mural (nenhum item em foco) */}
         <BottomNav
-          // quem não enviou a nota chegou direto da home
-          onBack={() => navigate(getJourney() === 'join' ? '/' : '/leitura')}
           // "Pagar" só aparece depois que algo entra na sua conta
           nextLabel={hasAmount ? `Pagar ${formatCurrency(myTotal)}` : undefined}
           onNext={goToPayment}

@@ -10,87 +10,63 @@
   max-width: 402px;
   height: 100dvh;
   margin: 0 auto;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
   background: #000;
   color: #fff;
   font-family: var(--font-display);
 }
 
-/* avatares a 32px do header, a foto 40px abaixo deles e 32px acima da navegação, como no Figma */
-.content {
-  position: relative;
-  z-index: 1; /* acima das formas que sobem na chegada */
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 40px;
-  padding: 32px 24px 104px; /* embaixo: navegação (24 + 48px) + 32px */
-}
-
-/* ---------- Pessoas ---------- */
-.avatars {
-  display: flex;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* sobreposição de ~9px; o da esquerda fica por cima */
-.avatars li {
-  position: relative;
-  flex-shrink: 0;
-}
-
-.avatars li + li {
-  margin-left: -9px;
-}
-
-.avatar {
-  display: block;
-  width: 40px;
-  height: 40px;
-  border: 1px solid #fff;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.more {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid #fff;
-  border-radius: 50%;
-  background: #000;
-  font-size: 14px;
-  font-weight: 300;
-  letter-spacing: 0.56px;
-}
-
-/* ---------- Foto da nota ---------- */
-/* ocupa toda a altura livre entre as fotos e a navegação */
+/* ---------- Foto da nota: tela inteira, como o visor da câmera ---------- */
 .photo {
-  flex: 1;
-  width: 324px;
-  max-width: 100%;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* acima das formas que sobem na chegada */
   margin: 0;
-  border: 1px solid #7dff9b;
-  border-radius: 8px;
-  overflow: hidden;
 }
 
+/* recorte do Figma: a nota um pouco à esquerda do centro */
 .photo img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 47% center;
+}
+
+/* ---------- Header sobre a foto ---------- */
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+}
+
+/* ---------- Botão de captura ---------- */
+/* círculo de 84px a 38px da base, centralizado */
+.shutter {
+  position: absolute;
+  left: 50%;
+  bottom: 38px;
+  z-index: 2;
+  width: 84px;
+  height: 84px;
+  margin-left: -42px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #d9d9d9;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.shutter:active {
+  transform: scale(0.92);
+}
+
+.shutter:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
 }
 
 /* ---------- Transição vinda da home ---------- */

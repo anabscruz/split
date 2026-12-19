@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import logo from '@/assets/brand/logo.svg'
 import closeIcon from '@/assets/icons/close-plain.svg'
 import menuIcon from '@/assets/icons/menu.svg'
+import menuShapesIcon from '@/assets/icons/menu-shapes.svg'
 import { unreadNotifications } from '@/mocks/notifications'
 import styles from './MenuButton.module.css'
 
@@ -17,16 +18,20 @@ const ITEMS = [
 ]
 
 /**
- * Botão hambúrguer do header. Abre o menu em tela cheia; com notificação
- * não lida, mostra a bolinha vermelha sobre o ícone.
+ * Botão de menu. Abre o menu em tela cheia; com notificação não lida, o hambúrguer
+ * mostra a bolinha vermelha sobre o ícone.
+ * @param {'hamburger' | 'shapes'} [variant] `shapes`: ícone das quatro formas coloridas,
+ *   usado no header depois do pagamento (sem a bolinha).
  */
-export default function MenuButton() {
+export default function MenuButton({ variant = 'hamburger' }) {
   const navigate = useNavigate()
   // closed → open → closing (animação de saída) → closed
   const [phase, setPhase] = useState('closed')
   const triggerRef = useRef(null)
   const closeRef = useRef(null)
   const hasNotification = unreadNotifications > 0
+  // a bolinha só aparece no hambúrguer; o ícone das formas fica sem ela
+  const showDot = hasNotification && variant !== 'shapes'
 
   const close = () => setPhase((current) => (current === 'open' ? 'closing' : current))
 
@@ -57,13 +62,18 @@ export default function MenuButton() {
         ref={triggerRef}
         type="button"
         className={styles.trigger}
+        data-variant={variant}
         onClick={() => setPhase('open')}
-        aria-label={hasNotification ? 'Abrir menu (há notificações novas)' : 'Abrir menu'}
+        aria-label={showDot ? 'Abrir menu (há notificações novas)' : 'Abrir menu'}
         aria-haspopup="dialog"
         aria-expanded={phase === 'open'}
       >
-        <img src={menuIcon} alt="" width="24" height="24" />
-        {hasNotification && <span className={styles.dot} aria-hidden="true" />}
+        {variant === 'shapes' ? (
+          <img src={menuShapesIcon} alt="" width="30" height="30" />
+        ) : (
+          <img src={menuIcon} alt="" width="24" height="24" />
+        )}
+        {showDot && <span className={styles.dot} aria-hidden="true" />}
       </button>
 
       {phase !== 'closed' &&

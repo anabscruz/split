@@ -33,13 +33,6 @@ export function getPaidBefore(bill, journey) {
   return [{ userId: bill.sentBy, amount: cents / 100 }]
 }
 
-/** Fração da conta já paga quando você chega (a linha embaixo do header). */
-export function getInitialProgress(bill, journey) {
-  const total = getBillTotal(bill)
-  const paid = getPaidBefore(bill, journey).reduce((sum, payment) => sum + payment.amount, 0)
-  return total > 0 ? paid / total : 0
-}
-
 /**
  * Valores pagos por cada pessoa, na ordem em que os pagamentos chegam:
  * quem já tinha pago (jornada 2), você, e depois as demais.

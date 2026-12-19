@@ -5,8 +5,6 @@
   bottom: var(--bottom-inset, 24px);
   z-index: 2;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
   pointer-events: none; /* só os botões recebem toque; o resto da tela continua interativo */
   transition:
     opacity 0.3s ease,

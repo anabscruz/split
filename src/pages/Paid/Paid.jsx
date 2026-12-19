@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useLocation } from 'react-router'
 import BillHeader from '@/components/ui/BillHeader'
-import BottomNav from '@/components/ui/BottomNav'
 import RollingNumber from '@/components/ui/RollingNumber'
 import { getBill, getPaymentStatus } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
@@ -26,11 +25,10 @@ export default function Paid() {
   const [fromPix] = useState(useLocation().state ?? {})
   const entry = fromPix.entry ?? null
   const [data, setData] = useState(fromPix.preloaded ?? null)
-  // quantas formas já caíram: a barra de progresso cresce com o valor delas
+  // quantas formas já caíram: "Pago" e "Pendente" acompanham o valor delas
   const [droppedCount, setDroppedCount] = useState(0)
   // as formas já saíram da tela: mostra o fechamento da conta
   const [isCleared, setIsCleared] = useState(false)
-  const navigate = useNavigate()
   const [journey] = useState(getJourney)
   const bill = data?.bill ?? null
   const { selectedIds, sharesByItem, quantitiesByItem } = useSplitSelection(bill)
@@ -60,24 +58,18 @@ export default function Paid() {
   const landedCount = bill ? getPaidBefore(bill, journey).length : 0
   const myIndex = payments.findIndex((payment) => payment.userId === CURRENT_USER_ID)
 
-  // "Pago", "Pendente" e a barra acompanham as formas que já caíram
+  // "Pago" e "Pendente" acompanham as formas que já caíram
   const paid = payments.slice(0, droppedCount).reduce((sum, payment) => sum + payment.amount, 0)
   const pending = Math.max(billTotal - paid, 0)
-  const progress = billTotal > 0 ? paid / billTotal : 0
 
   return (
     <div className={styles.page}>
       <main className={styles.screen} aria-busy={!data}>
         {data && (
           <>
-            {/* header das outras telas, com a sua parte: a barra cresce a cada pagamento */}
+            {/* depois do pagamento o header leva o menu no lugar da seta de voltar */}
             <div className={styles.header}>
-              <BillHeader
-                title={data.bill.title}
-                amount={isCleared ? undefined : myTotal}
-                detail={isCleared ? `${payments.length} pessoas` : undefined}
-                progress={progress}
-              />
+              <BillHeader title={data.bill.title} withMenu />
             </div>
 
             <section
@@ -104,10 +96,7 @@ export default function Paid() {
             </section>
 
             {isCleared ? (
-              <>
-                <PaidRecap payments={payments} total={paid} />
-                <BottomNav backLabel="Voltar ao início" onBack={() => navigate('/')} />
-              </>
+              <PaidRecap payments={payments} total={paid} />
             ) : (
               <FallingShapes
                 payments={payments}

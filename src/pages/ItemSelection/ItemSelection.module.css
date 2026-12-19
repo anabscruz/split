@@ -19,10 +19,9 @@
   font-weight: 200;
 }
 
-/* Header acima do mural (o mural passa por baixo dele ao arrastar) */
+/* Header acima do mural (o mural passa por baixo do degradê ao arrastar) */
 .screen > header {
   z-index: 2;
-  background: #000;
 }
 
 /* Entrada: a tela sobe e aparece, continuando a saída da tela de leitura (que sobe e some). */

@@ -10,6 +10,11 @@
   cursor: pointer;
 }
 
+.trigger[data-variant='shapes'] {
+  width: 30px;
+  height: 30px;
+}
+
 /* notificação não lida: bolinha no canto de baixo do ícone */
 .dot {
   position: absolute;

@@ -424,13 +424,6 @@
 
 .stepNav {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-/* sobre o card cinza a seta de voltar não tem fundo preto */
-.back {
-  background: none;
 }
 
 /* ---------- Botão principal (componente Button; aqui só o encaixe no card) ---------- */

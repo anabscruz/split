@@ -46,13 +46,6 @@ export function playIntro(screen, rects, onCtaGone) {
   // título: de 32px no centro para 20px no header
   flip(query('header h1'), rects.title, MOVE, true)
 
-  // fotos: todas juntas, como um bloco, com o "+N" quando há mais de 5 pessoas
-  const groupDelay = 60
-  for (const element of screen.querySelectorAll('[data-flip^="avatar-"]')) {
-    flip(element, rects[element.dataset.flip], { ...MOVE, delay: groupDelay })
-  }
-  flip(query('[data-flip="more"]'), rects.more, { ...MOVE, delay: groupDelay })
-
   // a foto da nota sobe de baixo da tela
   const photo = query('[data-intro="photo"]')
   if (photo) {
@@ -77,12 +70,8 @@ export function playIntro(screen, rects, onCtaGone) {
 
   // o resto da tela de leitura aparece depois
   run(query('header button'), [{ opacity: 0 }, { opacity: 1 }], { ...FADE_IN, delay: 800 })
-  run(query('header [role="progressbar"]'), [{ opacity: 0 }, { opacity: 1 }], {
-    ...FADE_IN,
-    delay: 800,
-  })
   run(
-    query('nav'),
+    query('[data-intro="shutter"]'),
     [
       { opacity: 0, transform: 'translateY(24px)' },
       { opacity: 1, transform: 'none' },

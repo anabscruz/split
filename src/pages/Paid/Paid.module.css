@@ -28,6 +28,7 @@
 }
 
 /* acima das formas, que caem por trás do header */
+/* fundo preto: as formas entram por trás do header, sem cobrir o título */
 .header {
   position: relative;
   z-index: 1;

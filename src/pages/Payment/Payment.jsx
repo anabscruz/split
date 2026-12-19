@@ -7,8 +7,6 @@ import { getBill, getEventPeople } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
 import { formatCurrency, formatItemPrice } from '@/utils/formatCurrency'
 import { getMyItems, getMyTotals } from '@/utils/myBill'
-import { getInitialProgress } from '@/utils/payments'
-import { getJourney } from '@/state/journey'
 import BillSection from './BillSection'
 import styles from './Payment.module.css'
 
@@ -45,11 +43,7 @@ export default function Payment() {
   return (
     <div className={styles.page}>
       <div className={styles.screen}>
-        <BillHeader
-          title={bill.title}
-          amount={total}
-          progress={getInitialProgress(bill, getJourney())}
-        />
+        <BillHeader title={bill.title} onBack={() => navigate('/conferencia')} />
 
         <main className={styles.content}>
           <BillSection title="Consumo" total={consumption}>
@@ -103,8 +97,6 @@ export default function Payment() {
 
         {/* o Pix é a forma padrão; as outras ficam em "Mudar forma de pagamento", na tela do Pix */}
         <BottomNav
-          backLabel="Voltar e editar a divisão"
-          onBack={() => navigate('/conferencia')}
           nextLabel={total > 0 ? `Pagar ${formatCurrency(total)}` : undefined}
           onNext={() => navigate('/pagamento/pix')}
         />

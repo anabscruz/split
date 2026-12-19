@@ -2,20 +2,19 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useLocation, useNavigate } from 'react-router'
 import receiptPhoto from '@/assets/photos/receipt.jpg'
 import BillHeader from '@/components/ui/BillHeader'
-import BottomNav from '@/components/ui/BottomNav'
 import Button from '@/components/ui/Button'
-import { getBill, getEventPeople, getUsers } from '@/services/api'
-import { getAvatarStack } from '@/utils/avatarStack'
+import { getBill, getEventPeople } from '@/services/api'
 import BalloonShapes from './BalloonShapes'
 import { playIntro } from './introAnimation'
 import styles from './ReadBill.module.css'
 
 /**
- * Leitura da conta: a foto da nota tirada pelo usuário. No produto real, o app
- * leria os itens por OCR; no protótipo a foto é fixa e "Ler nota" segue para a conferência.
+ * Leitura da conta: a câmera, com a foto da nota na tela inteira e o botão de captura.
+ * No produto real, o app leria os itens por OCR; no protótipo a foto é fixa e o botão
+ * segue para a conferência.
  *
- * Vindo da home, a tela entra com uma transição: as formas sobem como balões e o título,
- * as fotos e o botão de pessoas saem de onde estavam na home até o lugar final.
+ * Vindo da home, a tela entra com uma transição: as formas sobem como balões, o título
+ * vai para o header e a foto sobe de baixo da tela.
  */
 export default function ReadBill() {
   const navigate = useNavigate()
@@ -31,8 +30,8 @@ export default function ReadBill() {
   useEffect(() => {
     if (hasData) return
     let ignore = false
-    Promise.all([getBill(), getUsers()]).then(([bill, users]) => {
-      if (!ignore) setData({ bill, users })
+    getBill().then((bill) => {
+      if (!ignore) setData({ bill })
     })
     return () => {
       ignore = true
@@ -60,7 +59,7 @@ export default function ReadBill() {
     }))
   }, [])
 
-  // "Ler nota": a tela sobe e some antes de abrir a conferência
+  // captura: a tela sobe e some antes de abrir a conferência
   const isLeavingRef = useRef(false)
   function goToReview() {
     const screen = screenRef.current
@@ -88,8 +87,7 @@ export default function ReadBill() {
     return <div className={styles.page} aria-busy="true" />
   }
 
-  const { bill, users } = data
-  const avatars = getAvatarStack(users)
+  const { bill } = data
   const ctaRect = intro?.rects.cta
 
   return (
@@ -97,34 +95,23 @@ export default function ReadBill() {
       <div ref={screenRef} className={styles.screen}>
         {balloonsUp && <BalloonShapes shapes={intro.shapes} onDone={hideBalloons} />}
 
-        {/* sem valor: sua parte só aparece a partir da conferência */}
-        <BillHeader title={bill.title} progress={0} />
+        {/* a foto ocupa a tela inteira, como o visor da câmera */}
+        <figure className={styles.photo} data-intro="photo">
+          <img src={receiptPhoto} alt="Foto da nota do restaurante" />
+        </figure>
 
-        <main className={styles.content}>
-          <ul className={styles.avatars} aria-label="Pessoas na conta">
-            {avatars.visible.map((user) => (
-              <li key={user.id} data-flip={`avatar-${user.id}`}>
-                <img src={user.avatar} alt={user.name} className={styles.avatar} />
-              </li>
-            ))}
-            {/* mais de 5 pessoas: o restante vira um "+N", como na home */}
-            {avatars.hiddenCount > 0 && (
-              <li
-                className={styles.more}
-                aria-label={`Mais ${avatars.hiddenCount} pessoas`}
-                data-flip="more"
-              >
-                +{avatars.hiddenCount}
-              </li>
-            )}
-          </ul>
+        {/* o header fica sobre a foto, com o degradê para o título não se perder nela */}
+        <div className={styles.header}>
+          <BillHeader title={bill.title} onBack={() => navigate('/')} />
+        </div>
 
-          <figure className={styles.photo} data-intro="photo">
-            <img src={receiptPhoto} alt="Foto da nota do restaurante" />
-          </figure>
-        </main>
-
-        <BottomNav onBack={() => navigate('/')} nextLabel="Ler nota" onNext={goToReview} />
+        <button
+          type="button"
+          className={styles.shutter}
+          onClick={goToReview}
+          aria-label="Ler nota"
+          data-intro="shutter"
+        />
 
         {/* o botão da home sobe junto com as formas e some */}
         {ghostCta && ctaRect && (

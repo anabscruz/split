@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import addPersonIcon from '@/assets/icons/add-person.svg'
-import arrowLeft from '@/assets/icons/arrow-left.svg'
 import checkIcon from '@/assets/icons/check.svg'
 import closeIcon from '@/assets/icons/close-small.svg'
 import minusIcon from '@/assets/icons/minus.svg'
@@ -57,11 +56,6 @@ export default function ItemDetailSheet({
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [onClose, isExiting])
-
-  function backToChoice() {
-    if (isPeopleOpen) onTogglePeople()
-    setStep('choose')
-  }
 
   const sharing = (
     <SharePeople
@@ -165,13 +159,7 @@ export default function ItemDetailSheet({
 
               <div className={styles.stepNav}>
                 <Button
-                  variant="outline"
-                  icon={arrowLeft}
-                  className={styles.back}
-                  onClick={backToChoice}
-                  aria-label="Voltar para as opções"
-                />
-                <Button
+                  fullWidth
                   onClick={() =>
                     onConfirm(
                       step === 'quantity' ? { mode: 'quantity', quantity } : { mode: 'split' },
