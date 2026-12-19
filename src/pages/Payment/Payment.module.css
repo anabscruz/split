@@ -47,9 +47,10 @@
   border: none;
   background: none;
   color: inherit;
+  /* Neue Haas Grotesk 55 Roman, como no Figma */
   font-family: var(--font-display);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: normal;
   text-align: left;
   cursor: pointer;
