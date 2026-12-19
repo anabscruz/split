@@ -1,17 +1,15 @@
-// Chegada vinda da home (técnica FLIP): cada elemento começa onde estava na home
-// e anima até a posição e o tamanho finais desta tela.
+// Chegada vinda da home: título e botão da home sobem e somem (as formas sobem como
+// balões, em BalloonShapes); a foto sobe de baixo e o resto da tela aparece depois.
 
-const MOVE = { duration: 1100, easing: 'cubic-bezier(0.65, 0, 0.25, 1)' }
 const RISE = { duration: 1300, easing: 'cubic-bezier(0.5, 0, 0.2, 1)' }
 const FADE_IN = { duration: 400, easing: 'ease-out', fill: 'backwards' }
 
 /**
  * @param {HTMLElement} screen A tela de leitura.
- * @param {Record<string, {x: number, y: number, w: number, h: number}>} rects Posições na home.
  * @param {() => void} onCtaGone Chamado quando o botão da home terminou de sumir.
  * @returns {() => void} Cancela as animações.
  */
-export function playIntro(screen, rects, onCtaGone) {
+export function playIntro(screen, onCtaGone) {
   const origin = screen.getBoundingClientRect()
   const query = (selector) => screen.querySelector(selector)
   const animations = []
@@ -22,29 +20,23 @@ export function playIntro(screen, rects, onCtaGone) {
     return animation
   }
 
-  // de onde estava na home até aqui; `uniform` mantém a proporção (texto não distorce)
-  function flip(element, from, options, uniform = false) {
-    if (!element || !from) return
-    const to = element.getBoundingClientRect()
-    const scaleX = from.w / to.width
-    const scaleY = uniform ? scaleX : from.h / to.height
-    const dx = from.x - (to.left - origin.left)
-    const dy = from.y - (to.top - origin.top)
-    run(
-      element,
-      [
-        {
-          transformOrigin: '0 0',
-          transform: `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`,
-        },
-        { transformOrigin: '0 0', transform: 'none' },
-      ],
-      { ...options, fill: 'backwards' },
-    )
-  }
-
-  // título: de 32px no centro para 20px no header
-  flip(query('header h1'), rects.title, MOVE, true)
+  // título grande da home: sobe e some, junto com as formas; o do header aparece no lugar
+  run(
+    query('[data-intro="title"]'),
+    [
+      { transform: 'none', opacity: 1 },
+      { transform: 'translateY(-200px)', opacity: 0 },
+    ],
+    { duration: 700, easing: 'cubic-bezier(0.5, 0, 0.75, 0)', fill: 'forwards' },
+  )
+  run(
+    query('header h1'),
+    [
+      { opacity: 0, transform: 'translateY(12px)' },
+      { opacity: 1, transform: 'none' },
+    ],
+    { ...FADE_IN, delay: 700 },
+  )
 
   // a foto da nota sobe de baixo da tela
   const photo = query('[data-intro="photo"]')

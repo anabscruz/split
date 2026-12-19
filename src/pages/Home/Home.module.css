@@ -12,98 +12,77 @@
   min-height: 600px;
   margin: 0 auto;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: #000;
   color: #fff;
   font-family: var(--font-display);
 }
 
-/* ---------- Formas decorativas (posições do Figma) ---------- */
+/* ---------- Formas do fundo e personagem (posições do Figma, num frame de 402 × 874) ---------- */
 .shape {
   composes: float from '../../styles/motion.module.css';
   position: absolute;
+  max-width: none;
   pointer-events: none;
   user-select: none;
 }
 
-.circle {
-  --float-duration: 9s;
-  --float-delay: -2s;
-  top: -134px;
-  left: -242px;
-  width: 378px;
-  height: 378px;
-}
-
-.blob {
+.triangle {
   --float-duration: 11s;
   --float-delay: -6s;
-  top: -47.8px;
-  left: 249.2px;
+  top: -118.7px;
+  left: -112.8px;
+  width: 271.4px;
+  height: 238px;
+}
+
+.star {
+  --float-duration: 9s;
+  --float-delay: -2s;
+  top: -86.8px;
+  left: 287.2px;
   width: 249.7px;
   height: 245.1px;
 }
 
-.drop {
-  --float-duration: 8s;
-  --float-delay: -4s;
-  bottom: 5px;
-  left: -136px;
-  width: 276px;
-  height: 266px;
-}
-
-.pill {
+.arch {
   --float-duration: 12s;
   --float-delay: -1s;
-  bottom: -415px;
-  left: 261px;
-  width: 415px;
-  height: 612px;
-  border-radius: 159px;
-  background: #ff8c7d;
+  bottom: -121.5px;
+  left: -112.6px;
+  width: 369.9px;
+  height: 336.6px;
+}
+
+/* centro no ponto do Figma; o tamanho e a margem (metade dele) vêm do JSX */
+.character {
+  --float-duration: 8s;
+  --float-delay: -4s;
+  top: calc(50% + 97px);
+  left: 340px;
 }
 
 /* ---------- Conteúdo ---------- */
+/* título e fotos alinhados ao meio da tela; o botão fica 100px acima da base */
 .content {
-  position: relative;
+  position: absolute;
+  top: calc(50% - 187px);
+  bottom: 100px;
+  left: 29px;
+  right: 29px;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 24px;
-  width: 256px; /* centralizado na tela, como no Figma */
-}
-
-.heading {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  text-align: center;
-  line-height: normal;
+  align-items: flex-start;
+  gap: 32px;
 }
 
 .title {
-  font-size: 20px;
-  font-weight: 400;
-  white-space: nowrap;
-}
-
-.total {
-  font-size: 16px;
+  width: 316px;
+  max-width: 100%;
+  font-size: 64px;
   font-weight: 200;
-}
-
-.people {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  /* com 4 fotos, o botão de adicionar fica a 36px delas; com mais, a linha cresce */
-  min-width: 191px;
+  line-height: 64px;
+  text-wrap: balance;
 }
 
 .avatars {
@@ -113,59 +92,37 @@
   list-style: none;
 }
 
-/* sobreposição: cada avatar avança 25px; o da esquerda fica por cima (z-index no JSX) */
+/* sobreposição: cada foto avança 22px; a da esquerda fica por cima (z-index no JSX) */
 .avatars li {
   position: relative;
 }
 
 .avatars li + li {
-  margin-left: -15px;
+  margin-left: -13px;
+}
+
+.avatar,
+.more {
+  display: block;
+  width: 35px;
+  height: 35px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+}
+
+.avatar {
+  object-fit: cover;
 }
 
 .more {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid #fff;
-  border-radius: 50%;
   background: #000;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 300;
-  letter-spacing: 0.56px;
-}
-
-.avatar {
-  display: block;
-  width: 40px;
-  height: 40px;
-  border: 1px solid #fff;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.addPerson {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
-}
-
-.addPerson img {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 .cta {
-  align-self: center;
-}
-
-.addPerson:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
+  margin-top: auto;
 }

@@ -24,6 +24,7 @@ export default function ReadBill() {
   const [intro] = useState(() => location.state?.intro ?? null)
   const [data, setData] = useState(() => intro?.data ?? null)
   const [balloonsUp, setBalloonsUp] = useState(Boolean(intro))
+  // título e botão da home, que sobem e somem na chegada
   const [ghostCta, setGhostCta] = useState(Boolean(intro))
   const hasData = Boolean(data)
 
@@ -45,7 +46,7 @@ export default function ReadBill() {
 
   useLayoutEffect(() => {
     if (!intro || !screenRef.current) return
-    return playIntro(screenRef.current, intro.rects, () => setGhostCta(false))
+    return playIntro(screenRef.current, () => setGhostCta(false))
   }, [intro])
 
   const hideBalloons = useCallback(() => setBalloonsUp(false), [])
@@ -89,6 +90,7 @@ export default function ReadBill() {
 
   const { bill } = data
   const ctaRect = intro?.rects.cta
+  const titleRect = intro?.rects.title
 
   return (
     <div className={styles.page}>
@@ -112,6 +114,18 @@ export default function ReadBill() {
           aria-label="Ler nota"
           data-intro="shutter"
         />
+
+        {/* o título grande da home sobe junto com as formas e some */}
+        {ghostCta && titleRect && (
+          <p
+            className={styles.ghostTitle}
+            style={{ left: titleRect.x, top: titleRect.y, width: titleRect.w }}
+            data-intro="title"
+            aria-hidden="true"
+          >
+            {bill.title}
+          </p>
+        )}
 
         {/* o botão da home sobe junto com as formas e some */}
         {ghostCta && ctaRect && (

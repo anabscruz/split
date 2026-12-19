@@ -1,14 +1,13 @@
-import blobCyan from '@/assets/shapes/blob-cyan.svg'
-import circleYellow from '@/assets/shapes/circle-yellow.svg'
-import dropPurple from '@/assets/shapes/drop-purple.svg'
+import archDark from '@/assets/shapes/arch-dark.svg'
+import starDark from '@/assets/shapes/star-dark.svg'
+import triangleDark from '@/assets/shapes/triangle-dark.svg'
 
 /**
- * Formas decorativas da home. As posições ficam no Home.module.css;
- * aqui fica o desenho, usado também quando elas sobem como balões (tela de leitura).
+ * Formas escuras do fundo da home. As posições ficam no Home.module.css; o giro fica aqui
+ * porque a tela de leitura continua o movimento delas como balões a partir desse ângulo.
  */
 export const HOME_SHAPES = [
-  { id: 'circle', src: circleYellow },
-  { id: 'blob', src: blobCyan },
-  { id: 'drop', src: dropPurple },
-  { id: 'pill', color: '#ff8c7d', radius: 159 },
+  { id: 'triangle', src: triangleDark, rotate: 16.38 },
+  { id: 'star', src: starDark, rotate: 0 },
+  { id: 'arch', src: archDark, rotate: 30 },
 ]
