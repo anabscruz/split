@@ -167,7 +167,7 @@ export default function PixPayment() {
         {/* copiar código no lugar do botão principal das outras telas; Google Pay logo acima */}
         <div className={styles.actions} data-confirmed={isConfirmed} inert={isConfirmed}>
           <Button variant="secondary" fullWidth onClick={confirmPayment}>
-            Pagar com Google Pay
+            Pagar Google Pay
           </Button>
           <Button fullWidth onClick={copyCode} aria-live="polite">
             {copied ? 'Código copiado' : 'Copiar código pix'}

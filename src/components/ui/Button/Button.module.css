@@ -51,15 +51,14 @@
   color: #fff;
 }
 
-/* contorno verde, para opções lado a lado com o botão principal */
+/* cinza escuro com texto branco, para opções ao lado do botão principal */
 .secondary {
-  border: 1px solid #7dff9b;
-  background: none;
-  color: #7dff9b;
+  background: #161616;
+  color: #fff;
 }
 
 .secondary:hover:not(:disabled) {
-  background: rgb(125 255 155 / 0.08);
+  background: #222;
 }
 
 /* texto com ícone depois (ex.: "Pagar →"): o ícone fica mais perto da borda */

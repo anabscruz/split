@@ -4,7 +4,7 @@ import styles from './Button.module.css'
  * Botão padrão do projeto. Use sempre ele, para todos os botões terem
  * a mesma fonte, peso, cores, cantos e respostas ao toque.
  *
- * @param {'primary' | 'secondary' | 'outline'} [variant] primary: verde; secondary: contorno verde;
+ * @param {'primary' | 'secondary' | 'outline'} [variant] primary: verde; secondary: cinza escuro;
  *   outline: contorno branco sobre preto.
  * Todos têm o mesmo tamanho: 48px de altura e texto de 16px (acima dos 44px mínimos de toque).
  * @param {string} [icon] Ícone depois do texto (ou sozinho, sem texto — aí informe aria-label).
