@@ -58,14 +58,16 @@ export default function Character({ character, className, ...props }) {
       // o StrictMode roda o efeito duas vezes no mesmo desenho: monta o recorte uma vez só
       if (!eye.classList.contains(styles.eye)) clipPupil(eye, white, pupil, index)
 
-      // até onde a pupila pode ir para cada lado (os dois olhos têm o mesmo formato)
+      // até onde a pupila pode ir para cada lado (os dois olhos têm o mesmo formato); a
+      // folga é igual nos dois lados, porque a ponta fina do olho fica à esquerda em uns
+      // personagens e à direita em outros
       if (!range) {
         const w = white.getBBox()
         const p = pupil.getBBox()
         const radius = p.width / 2
         const center = p.x + radius
         range = {
-          min: w.x + radius * 1.1 - center,
+          min: w.x + radius * 1.7 - center,
           max: w.x + w.width - radius * 1.7 - center,
         }
       }

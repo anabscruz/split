@@ -27,19 +27,15 @@
   box-shadow: 0 0 0 1.5px #000;
 }
 
-/* Menu aberto: tela cheia, no frame de 402 px. */
+/* Menu aberto: tela cheia, no frame de 402 px (posições do Figma num frame de 402 × 874). */
 .menu {
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
   width: 100%;
   max-width: 402px;
   margin: 0 auto;
-  padding-bottom: 64px;
+  overflow: hidden;
   background: #000;
   color: #fff;
   font-family: var(--font-display);
@@ -62,91 +58,76 @@
   }
 }
 
+/* fechar à esquerda e configurações à direita, com 44px de área de toque */
 .top {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
   display: flex;
-  width: 100%;
-  padding: 24px;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.close {
-  display: flex;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-}
-
-.logo {
-  width: 147px;
-  height: 65px;
-}
-
-.nav,
-.list {
-  width: 100%;
-}
-
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* os itens sobem um a um ao abrir */
-.list li {
-  border-bottom: 1px solid #666560;
-  animation: item-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(0.08s + var(--index) * 0.04s);
-}
-
-.list li:last-child {
-  border-bottom: none;
-}
-
-@keyframes item-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-}
-
-.item {
+.iconButton,
+.settings {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 16px 0;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
   border: none;
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 24px;
-  font-weight: 300;
-  letter-spacing: 1.2px;
-  line-height: normal;
   cursor: pointer;
 }
 
-.badge {
+.settings {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: normal;
+}
+
+.heading {
+  position: absolute;
+  top: 121px;
+  left: 29px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: normal;
+}
+
+/* personagem com o topo a 165px acima do meio da tela, como no Figma */
+.groups {
+  position: absolute;
+  top: calc(50% - 165px);
+  left: 0;
+  right: 0;
+}
+
+/* mesmas medidas dos botões das outras telas: 24px das bordas e da base */
+.actions {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50px;
-  background: var(--color-notification);
-  color: #000;
-  font-size: 16px;
-  font-weight: 400;
-  letter-spacing: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.iconButton:focus-visible,
+.settings:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+  border-radius: 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .menu,
-  .menu[data-phase='closing'],
-  .list li {
+  .menu[data-phase='closing'] {
     animation-duration: 0.01s;
-    animation-delay: 0s;
   }
 }

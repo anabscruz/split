@@ -1,0 +1,104 @@
+/* rolagem lateral que para com um grupo no centro; o próximo aparece na borda direita */
+.carousel {
+  display: flex;
+  gap: 26px;
+  margin: 0;
+  /* card de 272px centralizado no frame de 402px */
+  padding: 0 calc(50% - 136px);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  flex: 0 0 272px;
+  scroll-snap-align: center;
+  animation: slide-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(0.08s + var(--index) * 0.05s);
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+
+button.card {
+  cursor: pointer;
+}
+
+button.card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 16px;
+}
+
+/* o personagem fica embaixo e centralizado num quadro de 254px */
+.stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 254px;
+}
+
+/* nome 32px abaixo do personagem (Figma: Título 20/35 Thin) */
+.title {
+  margin-top: 32px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: normal;
+}
+
+/* pessoas e estado (Figma: Corpo 14/45 Light) */
+.sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 300;
+  line-height: normal;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* convite novo */
+.dot[data-status='invite'] {
+  background: #7dff9b;
+}
+
+/* conta aberta */
+.dot[data-status='open'] {
+  background: #ff9100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    animation: none;
+  }
+}

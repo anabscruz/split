@@ -1,25 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router'
-import logo from '@/assets/brand/logo.svg'
+import Button from '@/components/ui/Button'
 import closeIcon from '@/assets/icons/close-plain.svg'
 import menuIcon from '@/assets/icons/menu.svg'
 import menuShapesIcon from '@/assets/icons/menu-shapes.svg'
 import { unreadNotifications } from '@/mocks/notifications'
 import styles from './MenuButton.module.css'
-
-// Por enquanto só "Início" tem tela; os demais itens apenas fecham o menu.
-const ITEMS = [
-  { label: 'Início', to: '/' },
-  { label: 'Grupos' },
-  { label: 'Atividades' },
-  { label: 'Minha conta' },
-  { label: 'Notificações', badge: true },
-]
+import RecentGroups from './RecentGroups'
 
 /**
- * Botão de menu. Abre o menu em tela cheia; com notificação não lida, o hambúrguer
- * mostra a bolinha vermelha sobre o ícone.
+ * Começa uma jornada do zero: recarrega o app (a seleção de itens fica só na memória) e a
+ * home sorteia um personagem novo.
+ * @param {1 | 2} journey 1: quem envia a nota; 2: quem entra num grupo já criado.
+ */
+function startJourney(journey) {
+  window.location.assign(`/?jornada=${journey}`)
+}
+
+/**
+ * Botão de menu. Abre o menu em tela cheia: grupos recentes (um personagem por grupo),
+ * entrar em um grupo e iniciar um novo. Com notificação não lida, o hambúrguer mostra a
+ * bolinha vermelha sobre o ícone.
  * @param {'hamburger' | 'shapes'} [variant] `shapes`: ícone das quatro formas coloridas,
  *   usado no header depois do pagamento (sem a bolinha).
  */
@@ -51,9 +53,9 @@ export default function MenuButton({ variant = 'hamburger' }) {
     triggerRef.current?.focus()
   }
 
-  const handleItemClick = (item) => {
+  const openCurrentGroup = () => {
     close()
-    if (item.to) navigate(item.to)
+    navigate('/')
   }
 
   return (
@@ -90,39 +92,32 @@ export default function MenuButton({ variant = 'hamburger' }) {
               <button
                 ref={closeRef}
                 type="button"
-                className={styles.close}
+                className={styles.iconButton}
                 onClick={close}
                 aria-label="Fechar menu"
               >
                 <img src={closeIcon} alt="" width="24" height="24" />
               </button>
+              {/* configurações ainda não têm tela */}
+              <button type="button" className={styles.settings} onClick={close}>
+                configurações
+              </button>
             </div>
 
-            <img src={logo} alt="Split" className={styles.logo} />
+            <h2 className={styles.heading}>Grupos recentes</h2>
+            <div className={styles.groups}>
+              <RecentGroups onOpenCurrent={openCurrentGroup} />
+            </div>
 
-            <nav aria-label="Menu principal" className={styles.nav}>
-              <ul className={styles.list}>
-                {ITEMS.map((item, index) => (
-                  <li key={item.label} style={{ '--index': index }}>
-                    <button
-                      type="button"
-                      className={styles.item}
-                      onClick={() => handleItemClick(item)}
-                    >
-                      {item.label}
-                      {item.badge && hasNotification && (
-                        <span
-                          className={styles.badge}
-                          aria-label={`${unreadNotifications} não lidas`}
-                        >
-                          {unreadNotifications}
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            {/* a última fica no lugar do botão principal das outras telas */}
+            <div className={styles.actions}>
+              <Button variant="secondary" fullWidth onClick={() => startJourney(2)}>
+                Entrar em um grupo
+              </Button>
+              <Button variant="secondary" fullWidth onClick={() => startJourney(1)}>
+                Iniciar novo grupo
+              </Button>
+            </div>
           </div>,
           document.body,
         )}
