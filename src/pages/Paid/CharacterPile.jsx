@@ -9,9 +9,15 @@ const { Engine, Composite, Bodies, Body, Mouse, MouseConstraint, Events } = Matt
 const SIZE = 140 // lado maior de cada personagem, em px
 const GROW_DURATION = 900 // ms da bolinha crescendo até o personagem
 const GROW_DROP = 36 // quanto o personagem desce enquanto cresce, em px
-const DROP_DELAY = 250 // ms depois de crescer até os outros começarem a cair
-const DROP_INTERVAL = 320 // ms entre um personagem e o próximo
-const DROP_X = [0.22, 0.8, 0.5, 0.15, 0.85] // onde cada um entra, em fração da largura
+const SETTLE_STEPS = 360 // passos de simulação para os outros grupos já estarem parados
+const FADE_IN = 1200 // ms dos outros grupos aparecendo enquanto a tela apaga
+// onde fica cada um dos outros grupos, em fração da largura, e a inclinação de cada um
+const RESTING = [
+  { x: 0.2, angle: -0.2 },
+  { x: 0.8, angle: 0.25 },
+  { x: 0.5, angle: 0.1 },
+  { x: 0.3, angle: -0.3 },
+]
 const WALL = 200 // espessura das paredes invisíveis
 
 const BODY_OPTIONS = { restitution: 0.3, friction: 0.5, frictionAir: 0.012, density: 0.002 }
@@ -49,9 +55,10 @@ function sizeOf(character) {
 }
 
 /**
- * Final do pagamento: a bolinha da barra cresce e vira o personagem da jornada, que cai;
- * os personagens dos outros grupos caem atrás dele e todos se empilham na base, com física
- * real (Matter.js). Dá para pegar, arrastar e arremessar os personagens.
+ * Final do pagamento: a bolinha da barra cresce e vira o personagem da jornada, que cai
+ * sobre os personagens dos outros grupos de que você já participou. Eles já estão
+ * empilhados na base e aparecem enquanto a tela apaga. Física real (Matter.js): dá para
+ * pegar, arrastar e arremessar os personagens.
  * @param {object} hero Personagem da jornada (cresce da bolinha).
  * @param {DOMRect | null} from Onde está a bolinha. Sem ela, o personagem já começa grande.
  */
@@ -104,31 +111,35 @@ export default function CharacterPile({ hero, from }) {
       }
     }
 
-    function add(index, x, y, spin = 0) {
+    function add(index, x, y, angle = 0) {
       const element = elements[index]
       const character = characters[index]
       const { width, height } = sizeOf(character)
       const body = createBody(character, x, y, width, height)
-      Body.setAngle(body, spin)
-      Body.setAngularVelocity(body, spin * 0.08)
+      Body.setAngle(body, angle)
       Composite.add(engine.world, body)
       placed.push({ body, element, width, height })
       element.hidden = false
+    }
+
+    // os outros grupos já estão parados na base: simula a queda deles antes de mostrar
+    characters.slice(1).forEach((character, index) => {
+      const { x, angle } = RESTING[index % RESTING.length]
+      const height = sizeOf(character).height
+      add(index + 1, x * bounds.width, bounds.height - height / 2 - index * height, angle)
+    })
+    for (let step = 0; step < SETTLE_STEPS; step++) Engine.update(engine, 1000 / 60)
+    render()
+    if (!reducedMotion) {
+      elements.slice(1).forEach((element) => {
+        element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_IN, easing: 'ease-out' })
+      })
     }
 
     // o personagem da jornada fica no meio, logo abaixo de onde estava a bolinha
     const heroSize = sizeOf(hero)
     const heroX = bounds.width / 2
     const heroY = from ? from.top - bounds.top + from.height / 2 + GROW_DROP : heroSize.height
-    const dropOthers = () =>
-      characters.slice(1).forEach((character, index) => {
-        const drop = () => {
-          const x = DROP_X[index % DROP_X.length] * bounds.width
-          add(index + 1, x, -sizeOf(character).height, index % 2 ? 0.3 : -0.25)
-        }
-        if (reducedMotion) drop()
-        else timers.push(setTimeout(drop, DROP_DELAY + index * DROP_INTERVAL))
-      })
 
     function loop() {
       Engine.update(engine, 1000 / 60)
@@ -139,8 +150,7 @@ export default function CharacterPile({ hero, from }) {
     if (reducedMotion) {
       // sem animação: já mostra a pilha pronta
       add(0, heroX, heroY)
-      dropOthers()
-      for (let step = 0; step < 400; step++) Engine.update(engine, 1000 / 60)
+      for (let step = 0; step < SETTLE_STEPS; step++) Engine.update(engine, 1000 / 60)
       render()
     } else {
       const element = elements[0]
@@ -168,7 +178,6 @@ export default function CharacterPile({ hero, from }) {
         setTimeout(
           () => {
             add(0, heroX, heroY)
-            dropOthers()
             frame = requestAnimationFrame(loop)
           },
           from ? GROW_DURATION : 0,
