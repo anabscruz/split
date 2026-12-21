@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useLocation } from 'react-router'
 import BillHeader from '@/components/ui/BillHeader'
-import RollingNumber from '@/components/ui/RollingNumber'
 import { getBill, getPaymentStatus } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
 import { getCharacter } from '@/state/character'
@@ -112,7 +111,6 @@ export default function Paid() {
   const paidList = payments.slice(0, count)
   const pendingList = payments.slice(count)
   const paid = paidList.reduce((sum, payment) => sum + payment.amount, 0)
-  const pending = Math.max(billTotal - paid, 0)
   const progress = billTotal > 0 ? Math.min(paid / billTotal, 1) : 0
 
   return (
@@ -145,25 +143,12 @@ export default function Paid() {
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={Math.round(progress * 100)}
+                  // os valores não aparecem na tela, mas leitores de tela continuam ouvindo
+                  aria-valuetext={`${formatCurrency(paid)} pagos de ${formatCurrency(billTotal)}`}
                 >
                   <span className={styles.track} data-dim />
                   <span ref={fillRef} className={styles.fill} style={{ '--progress': progress }} />
                 </div>
-                <dl className={styles.totals} data-dim>
-                  <div>
-                    <dt>Pago</dt>
-                    {/* os números rolam a cada pagamento */}
-                    <dd>
-                      <RollingNumber value={formatCurrency(paid)} />
-                    </dd>
-                  </div>
-                  <div className={styles.end}>
-                    <dt>Pendente</dt>
-                    <dd>
-                      <RollingNumber value={formatCurrency(pending)} />
-                    </dd>
-                  </div>
-                </dl>
               </section>
 
               <div className={styles.lists} data-dim inert={phase === 'pile'}>

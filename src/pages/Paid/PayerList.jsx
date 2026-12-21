@@ -7,7 +7,8 @@ const firstName = (payment) =>
 
 /**
  * Lista de quem já pagou ou ainda vai pagar, com o total da lista no título.
- * Quem pagou leva a bolinha na cor dele; quem falta, só o contorno.
+ * Quem pagou leva a bolinha na cor dele e o valor pago; quem falta, só o contorno e o nome
+ * (a parte dele ainda pode mudar). O total do título é o que falta para fechar a conta.
  * Cada pessoa tem um nome de View Transition: ao pagar, ela desliza de uma lista para a outra.
  * @param {'paid' | 'pending'} id
  * @param {boolean} [isPending]
@@ -42,7 +43,8 @@ export default function PayerList({ id, title, payments, isPending = false }) {
               />
               {firstName(payment)}
             </span>
-            <span>{formatCurrency(payment.amount)}</span>
+            {/* quem ainda não pagou pode estar escolhendo o que consumiu: sem valor */}
+            {!isPending && <span>{formatCurrency(payment.amount)}</span>}
           </li>
         ))}
       </ul>

@@ -105,30 +105,7 @@
   visibility: hidden;
 }
 
-/* "Pago" à esquerda e "Pendente" à direita, embaixo da barra */
-.totals {
-  display: flex;
-  justify-content: space-between;
-  margin: 10px 0 0;
-  line-height: 1.2;
-}
-
-.totals dt {
-  font-size: 12px;
-  font-weight: 300;
-}
-
-.totals dd {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.end {
-  text-align: right;
-}
-
-/* "Pendente" a 64px dos valores, e 64px entre as listas */
+/* "Pendente" a 64px da barra, e 64px entre as listas */
 .lists {
   display: flex;
   flex-direction: column;
