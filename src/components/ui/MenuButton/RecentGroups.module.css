@@ -23,6 +23,16 @@
   animation-delay: calc(0.08s + var(--index) * 0.05s);
 }
 
+/* durante o voo dos personagens a partir do ícone, nada é cortado */
+.carousel[data-flying] {
+  overflow: visible;
+}
+
+/* abrindo pelo ícone das formas: quem anima são os personagens e os textos (menuMorph.js) */
+.carousel[data-morph] .slide {
+  animation: none;
+}
+
 @keyframes slide-in {
   from {
     opacity: 0;

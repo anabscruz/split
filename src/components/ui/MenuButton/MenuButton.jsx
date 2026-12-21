@@ -29,6 +29,8 @@ export default function MenuButton({ variant = 'hamburger' }) {
   const navigate = useNavigate()
   // closed → open → closing (animação de saída) → closed
   const [phase, setPhase] = useState('closed')
+  // posição do ícone das formas ao abrir: dali saem os personagens dos grupos
+  const [iconRect, setIconRect] = useState(null)
   const triggerRef = useRef(null)
   const closeRef = useRef(null)
   const hasNotification = unreadNotifications > 0
@@ -65,7 +67,11 @@ export default function MenuButton({ variant = 'hamburger' }) {
         type="button"
         className={styles.trigger}
         data-variant={variant}
-        onClick={() => setPhase('open')}
+        onClick={() => {
+          const icon = variant === 'shapes' ? triggerRef.current?.querySelector('img') : null
+          setIconRect(icon ? icon.getBoundingClientRect() : null)
+          setPhase('open')
+        }}
         aria-label={showDot ? 'Abrir menu (há notificações novas)' : 'Abrir menu'}
         aria-haspopup="dialog"
         aria-expanded={phase === 'open'}
@@ -106,7 +112,7 @@ export default function MenuButton({ variant = 'hamburger' }) {
 
             <h2 className={styles.heading}>Grupos recentes</h2>
             <div className={styles.groups}>
-              <RecentGroups onOpenCurrent={openCurrentGroup} />
+              <RecentGroups onOpenCurrent={openCurrentGroup} iconRect={iconRect} />
             </div>
 
             {/* a última fica no lugar do botão principal das outras telas */}

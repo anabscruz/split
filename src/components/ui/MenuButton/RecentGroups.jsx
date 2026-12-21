@@ -1,6 +1,8 @@
+import { useLayoutEffect, useRef } from 'react'
 import { CHARACTERS, getCharacter } from '@/state/character'
 import { recentGroups } from '@/mocks/groups'
 import Character from '@/components/ui/Character'
+import { playMenuMorph } from './menuMorph'
 import styles from './RecentGroups.module.css'
 
 const CHARACTER_SIZE = 254 // lado maior do personagem no card, em px
@@ -37,12 +39,26 @@ function groupsWithCharacters() {
  * conta embaixo. Convite novo tem a bolinha verde; conta aberta, a laranja; conta
  * finalizada, nenhuma. O primeiro é a conta desta jornada e leva de volta para ela.
  * @param {() => void} onOpenCurrent Abre a conta desta jornada.
+ * @param {DOMRect | null} [iconRect] Posição do ícone do menu: na abertura, as formas dele
+ *   viram os personagens (ver menuMorph.js). Sem ele, os grupos só sobem.
  */
-export default function RecentGroups({ onOpenCurrent }) {
+export default function RecentGroups({ onOpenCurrent, iconRect = null }) {
+  const listRef = useRef(null)
   const groups = groupsWithCharacters()
+  const morph = Boolean(iconRect) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  useLayoutEffect(() => {
+    if (!morph || !listRef.current) return
+    return playMenuMorph(listRef.current, iconRect)
+  }, [morph, iconRect])
 
   return (
-    <ul className={styles.carousel} aria-label="Grupos recentes">
+    <ul
+      ref={listRef}
+      className={styles.carousel}
+      data-morph={morph || undefined}
+      aria-label="Grupos recentes"
+    >
       {groups.map((group, index) => {
         const { character } = group
         const scale = CHARACTER_SIZE / Math.max(character.width, character.height)
@@ -53,11 +69,14 @@ export default function RecentGroups({ onOpenCurrent }) {
             <span className={styles.stage}>
               <Character
                 character={character}
+                data-character={character.id}
                 style={{ width: character.width * scale, height: character.height * scale }}
               />
             </span>
-            <span className={styles.title}>{group.title}</span>
-            <span className={styles.sub}>
+            <span className={styles.title} data-morph-text>
+              {group.title}
+            </span>
+            <span className={styles.sub} data-morph-text>
               {group.status !== 'closed' && (
                 <span className={styles.dot} data-status={group.status} aria-hidden="true" />
               )}
