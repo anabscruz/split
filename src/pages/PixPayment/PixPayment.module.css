@@ -109,14 +109,8 @@
 }
 
 /* ---------- Confirmação ----------
-   As fases se sobrepõem, para o movimento não parar entre uma e outra:
-   0,0s  o selo vira "Pagamento confirmado"
-   0,4s  todo o conteúdo da tela some (só o header fica)
-   0,8s  com a tela vazia, um arco cinza dá a volta onde estava o QR code
-   1,45s ainda fechando, o arco fica verde
-   1,6s  o anel se preenche do centro para fora; a foto e o valor surgem junto
-   2,35s o círculo sobe encolhendo, desacelera até parar no alto e a tela segue
-         para /pago */
+   o selo vira "Pagamento confirmado" e, logo depois, o conteúdo some (só o header fica)
+   antes de seguir para /pago */
 
 .content[data-confirmed='true'] > *,
 .actions[data-confirmed='true'] {
@@ -129,124 +123,7 @@
   }
 }
 
-.burst {
-  position: absolute;
-  z-index: 5;
-  width: var(--burst-size);
-  height: var(--burst-size);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  /* começa devagar e para suave no alto: a queda em /pago parte do repouso */
-  animation: burst-lift 0.7s cubic-bezier(0.45, 0, 0.2, 1) 2.35s both;
-}
-
-@keyframes burst-lift {
-  to {
-    transform: translate(-50%, calc(-50% + var(--burst-lift))) scale(var(--burst-end-scale));
-  }
-}
-
-/* começa no topo e corre no sentido anti-horário */
-.ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform: scaleX(-1) rotate(-90deg);
-}
-
-.ring circle {
-  fill: none;
-  stroke: #333230;
-  stroke-width: 8.8;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  /* escondido até começar: a ponta arredondada apareceria como um ponto */
-  opacity: 0;
-  animation:
-    ring-draw 0.9s cubic-bezier(0.55, 0, 0.45, 1) 0.8s forwards,
-    ring-green 0.4s ease-in-out 1.45s forwards;
-}
-
-@keyframes ring-draw {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes ring-green {
-  to {
-    stroke: #7dff9b;
-  }
-}
-
-/* cobre o anel quando chega ao tamanho cheio */
-.disk {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--burst-gap);
-  border-radius: 50%;
-  background: #7dff9b;
-  animation: disk-fill 0.55s cubic-bezier(0.25, 0.7, 0.3, 1) 1.6s both;
-}
-
-@keyframes disk-fill {
-  from {
-    transform: scale(0);
-  }
-}
-
-.avatar,
-.amount {
-  animation: content-in 0.45s cubic-bezier(0.25, 0.7, 0.3, 1) 1.85s both;
-}
-
-@keyframes content-in {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-}
-
-.avatar {
-  /* foto e valor do tamanho que terão na forma em /pago, depois de encolher */
-  width: var(--burst-avatar);
-  height: var(--burst-avatar);
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.amount {
-  color: #000;
-  font-family: var(--font-display);
-  font-size: var(--burst-font);
-  font-weight: 900;
-  white-space: nowrap;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .burst,
-  .ring circle,
-  .disk,
-  .avatar,
-  .amount {
-    animation: none;
-  }
-
-  .ring {
-    display: none;
-  }
-
   .content[data-confirmed='true'] > *,
   .actions[data-confirmed='true'] {
     animation: none;

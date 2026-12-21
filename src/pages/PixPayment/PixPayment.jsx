@@ -4,13 +4,8 @@ import BillHeader from '@/components/ui/BillHeader'
 import Button from '@/components/ui/Button'
 import { getBill, getPaymentStatus } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
-import { CURRENT_USER_ID, users } from '@/mocks/users'
-import { createShape, radiusForAmount } from '@/pages/Paid/shapes'
-import { formatCurrency } from '@/utils/formatCurrency'
 import { getMyItems, getMyTotals } from '@/utils/myBill'
 import { buildPixPayload } from '@/utils/pixPayload'
-import { splitPayments } from '@/utils/payments'
-import { getJourney } from '@/state/journey'
 import BouncingShape from './BouncingShape'
 import PixQrCode from './PixQrCode'
 import styles from './PixPayment.module.css'
@@ -21,13 +16,8 @@ const CONFIRM_AFTER_COPY = 2500 // ms
 const CONFIRM_AFTER_OPEN = 12000 // ms
 const COPIED_FEEDBACK = 2000 // ms
 
-// Animação de confirmação (ver .burst no CSS): a tela some, o círculo verde se forma onde
-// estava o QR code e sobe encolhendo; em seguida entra a tela /pago.
-const BURST_SIZE = 297 // diâmetro do círculo, em px
-const BURST_LIFT = 110 // quanto o círculo sobe no fim, em px
-const BURST_DURATION = 3050 // ms até ir para a tela /pago (fim da subida)
-
-const me = users.find((user) => user.id === CURRENT_USER_ID)
+// Confirmação: o selo vira "Pagamento confirmado", a tela some e segue para /pago.
+const LEAVE_DELAY = 900 // ms entre a confirmação e a troca de tela (ver .content no CSS)
 
 /** Pagamento com Pix: QR code, "copia e cola" e a confirmação animada. */
 export default function PixPayment() {
@@ -36,10 +26,7 @@ export default function PixPayment() {
   // quem já pagou: carregado aqui para a tela /pago abrir sem esperar
   const [status, setStatus] = useState(null)
   const [copied, setCopied] = useState(false)
-  // posição do círculo de confirmação (centro do QR code); null enquanto aguarda o pagamento
-  const [burst, setBurst] = useState(null)
-  const screenRef = useRef(null)
-  const qrRef = useRef(null)
+  const [isConfirmed, setIsConfirmed] = useState(false)
   const { selectedIds, sharesByItem, quantitiesByItem } = useSplitSelection(bill)
 
   useEffect(() => {
@@ -59,29 +46,9 @@ export default function PixPayment() {
         .total
     : 0
   const pixCode = useMemo(() => buildPixPayload(total), [total])
-  const isConfirmed = burst !== null
 
   function confirmPayment() {
-    if (!screenRef.current || !qrRef.current) return
-    const screenBox = screenRef.current.getBoundingClientRect()
-    const qrBox = qrRef.current.getBoundingClientRect()
-    // os valores de todos são calculados já aqui, para saber o tamanho exato da sua forma
-    // em /pago: o círculo encolhe até ele, e a troca de tela não aparece
-    const payments = splitPayments(status.payments, total, bill, getJourney())
-    const mine = payments.find((payment) => payment.userId === CURRENT_USER_ID)
-    const maxAmount = Math.max(...payments.map((payment) => payment.amount))
-    const shape = mine
-      ? createShape(mine.shape, 0, 0, radiusForAmount(mine.amount, maxAmount))
-      : { size: BURST_SIZE / 2, avatarSize: 38, fontSize: 12 }
-    // só a primeira confirmação conta
-    setBurst(
-      (current) =>
-        current ?? {
-          x: qrBox.left + qrBox.width / 2 - screenBox.left,
-          y: qrBox.top + qrBox.height / 2 - screenBox.top,
-          shape,
-        },
-    )
+    setIsConfirmed(true)
   }
   const confirmRef = useRef(confirmPayment)
   useEffect(() => {
@@ -105,9 +72,9 @@ export default function PixPayment() {
     return () => clearTimeout(timer)
   }, [copied])
 
-  // depois da animação, segue para /pago levando a conta já carregada
+  // depois que a tela some, segue para /pago levando a conta já carregada
   useEffect(() => {
-    if (!burst) return
+    if (!isConfirmed) return
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const timer = setTimeout(
       () =>
@@ -115,10 +82,10 @@ export default function PixPayment() {
           replace: true,
           state: { preloaded: { bill, status } },
         }),
-      reducedMotion ? 1200 : BURST_DURATION,
+      reducedMotion ? 1200 : LEAVE_DELAY,
     )
     return () => clearTimeout(timer)
-  }, [burst, navigate, bill, status])
+  }, [isConfirmed, navigate, bill, status])
 
   async function copyCode() {
     try {
@@ -136,7 +103,7 @@ export default function PixPayment() {
 
   return (
     <div className={styles.page}>
-      <div ref={screenRef} className={styles.screen}>
+      <div className={styles.screen}>
         <BouncingShape isLeaving={isConfirmed} />
         <div inert={isConfirmed}>
           <BillHeader title={bill.title} onBack={() => navigate('/pagamento')} />
@@ -151,7 +118,7 @@ export default function PixPayment() {
           </div>
 
           <div className={styles.code}>
-            <div ref={qrRef} className={styles.qr}>
+            <div className={styles.qr}>
               <PixQrCode value={pixCode} className={styles.qrImage} />
             </div>
             <p className={styles.expires}>Esse código expira em 12 minutos</p>
@@ -167,33 +134,6 @@ export default function PixPayment() {
             {copied ? 'Código copiado' : 'Copiar código pix'}
           </Button>
         </div>
-
-        {burst && (
-          <div
-            className={styles.burst}
-            style={{
-              left: burst.x,
-              top: burst.y,
-              '--burst-size': `${BURST_SIZE}px`,
-              // tamanho final igual ao da sua forma em /pago; foto, valor e espaço entre eles
-              // compensam a escala para chegarem às medidas de lá
-              '--burst-end-scale': burst.shape.size / BURST_SIZE,
-              '--burst-lift': `${-BURST_LIFT}px`,
-              '--burst-avatar': `${(burst.shape.avatarSize * BURST_SIZE) / burst.shape.size}px`,
-              '--burst-font': `${(burst.shape.fontSize * BURST_SIZE) / burst.shape.size}px`,
-              '--burst-gap': `${(8 * BURST_SIZE) / burst.shape.size}px`,
-            }}
-            aria-hidden="true"
-          >
-            <svg viewBox="0 0 100 100" className={styles.ring}>
-              <circle cx="50" cy="50" r="45.6" pathLength="1" />
-            </svg>
-            <div className={styles.disk}>
-              <img src={me.avatar} alt="" className={styles.avatar} />
-              <span className={styles.amount}>{formatCurrency(total)}</span>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   )
