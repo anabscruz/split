@@ -10,10 +10,9 @@ import BouncingShape from './BouncingShape'
 import PixQrCode from './PixQrCode'
 import styles from './PixPayment.module.css'
 
-// No protótipo o pagamento é simulado: ele "chega" um tempo depois de copiar o código,
-// ou sozinho, como se alguém tivesse lido o QR code em outro celular.
+// No protótipo o pagamento é simulado: ele "chega" um tempo depois de copiar o código, ou
+// na hora com o Google Pay. Nunca sozinho: a tela espera o toque de quem está apresentando.
 const CONFIRM_AFTER_COPY = 2500 // ms
-const CONFIRM_AFTER_OPEN = 12000 // ms
 const COPIED_FEEDBACK = 2000 // ms
 
 // Confirmação: o selo vira "Pagamento confirmado", a tela some e segue para /pago.
@@ -55,16 +54,13 @@ export default function PixPayment() {
     confirmRef.current = confirmPayment
   })
 
-  // pagamento simulado: confirma sozinho depois de um tempo na tela, ou logo depois de copiar
+  // pagamento simulado: confirma um pouco depois de copiar o código
   const [hasCopied, setHasCopied] = useState(false)
   useEffect(() => {
-    if (!bill) return
-    const timer = setTimeout(
-      () => confirmRef.current(),
-      hasCopied ? CONFIRM_AFTER_COPY : CONFIRM_AFTER_OPEN,
-    )
+    if (!hasCopied) return
+    const timer = setTimeout(() => confirmRef.current(), CONFIRM_AFTER_COPY)
     return () => clearTimeout(timer)
-  }, [bill, hasCopied])
+  }, [hasCopied])
 
   useEffect(() => {
     if (!copied) return

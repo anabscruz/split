@@ -9,6 +9,20 @@ npm install
 npm run dev
 ```
 
+## Apresentação
+
+Numa tela grande, o app abre dentro de um emulador de celular (`?moldura=0` mostra sem ele).
+
+| Para…                            | Faça                                     |
+| -------------------------------- | ---------------------------------------- |
+| Começar como quem envia a nota   | abra `/?jornada=1`                       |
+| Começar como quem entra no grupo | abra `/?jornada=2`                       |
+| Confirmar o Pix                  | toque em Copiar código pix ou Google Pay |
+| Rever a tela de pago do início   | aperte **R** nessa tela                  |
+| Abrir direto a tela de pago      | abra `/pago`                             |
+
+O Pix nunca se confirma sozinho: a tela espera o toque de quem está apresentando.
+
 ## Scripts
 
 | Comando           | O que faz                    |

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import styles from './PhoneFrame.module.css'
 
 // O app é desenhado num frame de 402 × 874 (iPhone 17 no Figma); a moldura tem 12px de borda.
@@ -24,11 +24,30 @@ function getScale() {
  */
 export default function PhoneFrame({ src }) {
   const [scale, setScale] = useState(getScale)
+  const iframeRef = useRef(null)
 
   useEffect(() => {
     const onResize = () => setScale(getScale())
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  // atalhos do protótipo (ex.: R para rever a tela de pago) funcionam mesmo sem ter
+  // clicado no celular: a tecla é repassada para o app lá dentro
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      const app = iframeRef.current?.contentWindow
+      if (!app) return
+      app.dispatchEvent(
+        new app.KeyboardEvent('keydown', {
+          key: event.key,
+          ctrlKey: event.ctrlKey,
+          metaKey: event.metaKey,
+        }),
+      )
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
   return (
@@ -48,6 +67,7 @@ export default function PhoneFrame({ src }) {
           }}
         >
           <iframe
+            ref={iframeRef}
             className={styles.screen}
             src={src}
             title="Protótipo do Split"

@@ -37,12 +37,32 @@ function withTransition(update) {
 }
 
 /**
+ * Tela de pago, com um atalho para apresentações: a tecla R recomeça a tela do início
+ * (os pagamentos, a barra e o final), sem refazer a jornada.
+ */
+export default function Paid() {
+  const [run, setRun] = useState(0)
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      const isTyping = event.target.closest?.('input, textarea, [contenteditable]')
+      if (event.key.toLowerCase() !== 'r' || event.ctrlKey || event.metaKey || isTyping) return
+      setRun((current) => current + 1)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  return <PaidScreen key={run} />
+}
+
+/**
  * Acompanhamento do pagamento: a barra enche na cor do personagem da jornada conforme as
  * pessoas pagam, e cada uma passa da lista "Pendente" para a "Pago". Quando todos pagam,
  * a barra encolhe numa bolinha, que cresce e vira o personagem; a tela apaga e os
  * personagens dos grupos caem e se empilham na base.
  */
-export default function Paid() {
+function PaidScreen() {
   // vindo do Pix: a conta já carregada, para a tela abrir sem espera
   const [preloaded] = useState(useLocation().state?.preloaded ?? null)
   const [data, setData] = useState(preloaded)
@@ -75,13 +95,18 @@ export default function Paid() {
     ? getMyTotals(bill.fees, getMyItems(bill.items, selectedIds, sharesByItem, quantitiesByItem))
         .total
     : 0
-  const payments = useMemo(
-    () => (data ? splitPayments(data.status.payments, myTotal, data.bill, journey) : []),
-    [data, myTotal, journey],
-  )
+  const payments = useMemo(() => {
+    if (!data) return []
+    // abrindo /pago direto (ex.: para rever o final), sem nada na sua conta: você paga uma
+    // parte igual à dos outros
+    const myShare =
+      myTotal > 0
+        ? myTotal
+        : Math.round((getBillTotal(data.bill) / data.status.payments.length) * 100) / 100
+    return splitPayments(data.status.payments, myShare, data.bill, journey)
+  }, [data, myTotal, journey])
 
-  // quem pagou antes e você já estão em "Pago" quando a tela abre (abrindo a tela direto,
-  // sem nada seu na conta, você não aparece)
+  // quem pagou antes e você já estão em "Pago" quando a tela abre
   const myIndex = payments.findIndex((payment) => payment.userId === CURRENT_USER_ID)
   const initialCount = myIndex >= 0 ? myIndex + 1 : bill ? getPaidBefore(bill, journey).length : 0
   const count = paidCount ?? initialCount
