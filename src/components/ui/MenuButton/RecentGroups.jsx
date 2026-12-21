@@ -20,24 +20,20 @@ const STATUS_LABEL = {
  */
 function groupsWithCharacters() {
   const current = getCharacter()
-  const [first, ...others] = recentGroups
-  const swapped = first.character
-  return [
-    { ...first, character: current },
-    ...others.map((group) => ({
-      ...group,
-      character: CHARACTERS.find(
-        (character) =>
-          character.id === (group.character === current.id ? swapped : group.character),
-      ),
-    })),
-  ]
+  const swapped = recentGroups.find((group) => group.current)?.character
+  const pick = (id) => CHARACTERS.find((character) => character.id === id)
+  return recentGroups.map((group) => ({
+    ...group,
+    character: group.current
+      ? current
+      : pick(group.character === current.id ? swapped : group.character),
+  }))
 }
 
 /**
  * Carrossel de grupos recentes do menu: um personagem por grupo, com o nome e o estado da
  * conta embaixo. Convite novo tem a bolinha verde; conta aberta, a laranja; conta
- * finalizada, nenhuma. O primeiro é a conta desta jornada e leva de volta para ela.
+ * finalizada, nenhuma. A conta desta jornada leva de volta para ela.
  * @param {() => void} onOpenCurrent Abre a conta desta jornada.
  * @param {DOMRect | null} [iconRect] Posição do ícone do menu: na abertura, as formas dele
  *   viram os personagens (ver menuMorph.js). Sem ele, os grupos só sobem.
@@ -87,7 +83,7 @@ export default function RecentGroups({ onOpenCurrent, iconRect = null }) {
 
         return (
           <li key={group.id} className={styles.slide} style={{ '--index': index }}>
-            {index === 0 ? (
+            {group.current ? (
               <button
                 type="button"
                 className={styles.card}
