@@ -7,7 +7,8 @@ import styles from './CharacterPile.module.css'
 const { Engine, Composite, Bodies, Body, Mouse, MouseConstraint, Events } = Matter
 
 const SIZE = 140 // lado maior de cada personagem, em px
-const GROW_DURATION = 900 // ms da bolinha crescendo até o personagem
+const SHAPE_DURATION = 350 // ms da bolinha virando a forma do personagem, ainda na barra
+const GROW_DURATION = 900 // ms da forma crescendo até o tamanho final
 const GROW_DROP = 36 // quanto o personagem desce enquanto cresce, em px
 const SETTLE_STEPS = 360 // passos de simulação para os outros grupos já estarem parados
 const FADE_IN = 1200 // ms dos outros grupos aparecendo enquanto a tela apaga
@@ -55,7 +56,8 @@ function sizeOf(character) {
 }
 
 /**
- * Final do pagamento: a bolinha da barra cresce e vira o personagem da jornada, que cai
+ * Final do pagamento: a bolinha da barra vira a forma do personagem da jornada, que
+ * cresce e cai
  * sobre os personagens dos outros grupos de que você já participou. Eles já estão
  * empilhados na base e aparecem enquanto a tela apaga. Física real (Matter.js): dá para
  * pegar, arrastar e arremessar os personagens.
@@ -158,19 +160,25 @@ export default function CharacterPile({ hero, from }) {
       const target = `translate(${heroX - heroSize.width / 2}px, ${heroY - heroSize.height / 2}px)`
       element.style.transform = target
       if (from) {
-        // da bolinha até o personagem: muda de lugar e de tamanho, e o corpo troca de forma
+        // primeiro, ainda na ponta da barra, a bolinha vira a forma do personagem (sem os
+        // olhos); depois a forma vai para o meio crescendo, e os olhos abrem no fim
         const fromX = from.left - bounds.left + from.width / 2
         const fromY = from.top - bounds.top + from.height / 2
         const scale = from.width / Math.min(heroSize.width, heroSize.height)
         const start = `translate(${fromX - heroSize.width / 2}px, ${fromY - heroSize.height / 2}px) scale(${scale})`
-        const grow = { duration: GROW_DURATION, easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)' }
-        element.animate([{ transform: start }, { transform: target }], grow)
-        element
-          .querySelector('[data-dot]')
-          .animate([{ opacity: 1 }, { opacity: 0 }], { ...grow, easing: 'ease-in' })
+        element.querySelector('[data-dot]').animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: SHAPE_DURATION,
+          easing: 'ease-in-out',
+        })
+        element.animate([{ transform: start }, { transform: target }], {
+          duration: GROW_DURATION,
+          delay: SHAPE_DURATION,
+          easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)',
+          fill: 'backwards',
+        })
         element.querySelector('[data-eyes]')?.animate([{ opacity: 0 }, { opacity: 1 }], {
           duration: 250,
-          delay: GROW_DURATION - 250,
+          delay: SHAPE_DURATION + GROW_DURATION - 250,
           fill: 'backwards',
         })
       }
@@ -180,7 +188,7 @@ export default function CharacterPile({ hero, from }) {
             add(0, heroX, heroY)
             frame = requestAnimationFrame(loop)
           },
-          from ? GROW_DURATION : 0,
+          from ? SHAPE_DURATION + GROW_DURATION : 0,
         ),
       )
     }
@@ -215,7 +223,7 @@ export default function CharacterPile({ hero, from }) {
             style={{ width, height }}
             hidden
           >
-            {/* a bolinha da barra, que some enquanto o personagem cresce */}
+            {/* a bolinha da barra, que some dando lugar à forma do personagem */}
             {index === 0 && (
               <span
                 className={styles.dot}
