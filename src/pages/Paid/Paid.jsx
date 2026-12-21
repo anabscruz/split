@@ -126,13 +126,18 @@ export default function Paid() {
         {data && (
           <>
             {/* data-dim: o que apaga quando a barra vira o personagem (a barra cheia não) */}
-            <div className={styles.content} inert={phase === 'pile'}>
+            <div className={styles.content}>
               {/* depois do pagamento o header leva o menu no lugar da seta de voltar */}
-              <div data-dim>
+              {/* no final o header volta, por cima dos personagens, com o menu */}
+              <div className={styles.top} data-dim>
                 <BillHeader title={data.bill.title} withMenu />
               </div>
 
-              <section className={styles.progress} aria-label="Pagamento da conta">
+              <section
+                className={styles.progress}
+                aria-label="Pagamento da conta"
+                inert={phase === 'pile'}
+              >
                 <div
                   className={styles.bar}
                   role="progressbar"
@@ -161,7 +166,7 @@ export default function Paid() {
                 </dl>
               </section>
 
-              <div className={styles.lists} data-dim>
+              <div className={styles.lists} data-dim inert={phase === 'pile'}>
                 {pendingList.length > 0 && (
                   <PayerList id="pending" title="Pendente" payments={pendingList} isPending />
                 )}

@@ -21,7 +21,8 @@
 .content {
   height: 100%;
   overflow-y: auto;
-  animation: content-in 0.5s ease-out both;
+  /* sem "forwards": a animação acabada não pode prender o header abaixo dos personagens */
+  animation: content-in 0.5s ease-out backwards;
 }
 
 @keyframes content-in {
@@ -41,6 +42,17 @@
 .screen[data-phase='pile'] [data-dim] {
   opacity: 0;
   transition-duration: 1.4s;
+}
+
+/* header: no final volta a aparecer, acima da pilha de personagens */
+.top {
+  position: relative;
+  z-index: 3;
+}
+
+.screen[data-phase='pile'] .top {
+  opacity: 1;
+  transition-delay: 0.6s;
 }
 
 /* barra a 52px do header (topo a 128px), com 24px nas bordas */
