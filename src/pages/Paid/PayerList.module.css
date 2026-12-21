@@ -1,0 +1,50 @@
+/* lista de quem pagou ou falta pagar (posições num frame de 402 × 874) */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* título e total da lista */
+.heading {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: normal;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 42px;
+  border-bottom: 1px solid #2b2b2b;
+  font-size: 14px;
+  font-weight: 300;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* ainda não pagou: só o contorno */
+.dot[data-pending] {
+  border: 1px solid #fff;
+}

@@ -1,0 +1,223 @@
+import Matter from 'matter-js'
+import { useEffect, useRef } from 'react'
+import Character from '@/components/ui/Character'
+import { CHARACTERS } from '@/state/character'
+import styles from './CharacterPile.module.css'
+
+const { Engine, Composite, Bodies, Body, Mouse, MouseConstraint, Events } = Matter
+
+const SIZE = 140 // lado maior de cada personagem, em px
+const GROW_DURATION = 900 // ms da bolinha crescendo até o personagem
+const GROW_DROP = 36 // quanto o personagem desce enquanto cresce, em px
+const DROP_DELAY = 250 // ms depois de crescer até os outros começarem a cair
+const DROP_INTERVAL = 320 // ms entre um personagem e o próximo
+const DROP_X = [0.22, 0.8, 0.5, 0.15, 0.85] // onde cada um entra, em fração da largura
+const WALL = 200 // espessura das paredes invisíveis
+
+const BODY_OPTIONS = { restitution: 0.3, friction: 0.5, frictionAir: 0.012, density: 0.002 }
+
+/** Corpo físico aproximado do contorno de cada personagem (ver CHARACTERS[].shape). */
+function createBody(character, x, y, width, height) {
+  switch (character.shape) {
+    case 'rounded-square':
+      return Bodies.rectangle(x, y, width, height, {
+        ...BODY_OPTIONS,
+        chamfer: { radius: width * 0.22 },
+      })
+    case 'arch':
+      // topo em meia-lua e base reta com cantos pouco arredondados
+      return Bodies.rectangle(x, y, width, height, {
+        ...BODY_OPTIONS,
+        chamfer: { radius: [width / 2 - 1, width / 2 - 1, width * 0.06, width * 0.06] },
+      })
+    case 'star':
+      // a estrela tem pontas curtas: um círculo um pouco menor que ela
+      return Bodies.circle(x, y, Math.min(width, height) * 0.46, BODY_OPTIONS)
+    default:
+      return Bodies.circle(x, y, width / 2, BODY_OPTIONS)
+  }
+}
+
+/** O personagem da jornada primeiro, depois os dos outros grupos. */
+function pileOf(hero) {
+  return [hero, ...CHARACTERS.filter((character) => character.id !== hero.id)]
+}
+
+function sizeOf(character) {
+  const scale = SIZE / Math.max(character.width, character.height)
+  return { width: character.width * scale, height: character.height * scale }
+}
+
+/**
+ * Final do pagamento: a bolinha da barra cresce e vira o personagem da jornada, que cai;
+ * os personagens dos outros grupos caem atrás dele e todos se empilham na base, com física
+ * real (Matter.js). Dá para pegar, arrastar e arremessar os personagens.
+ * @param {object} hero Personagem da jornada (cresce da bolinha).
+ * @param {DOMRect | null} from Onde está a bolinha. Sem ela, o personagem já começa grande.
+ */
+export default function CharacterPile({ hero, from }) {
+  const containerRef = useRef(null)
+  const elementsRef = useRef([])
+  const characters = pileOf(hero)
+
+  useEffect(() => {
+    const container = containerRef.current
+    const elements = elementsRef.current
+    const characters = pileOf(hero)
+    const bounds = container.getBoundingClientRect()
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const engine = Engine.create({ gravity: { y: 1 } })
+    const placed = [] // { body, element, width, height }
+    const timers = []
+    let frame = null
+
+    let walls = []
+    function placeWalls() {
+      const { clientWidth: w, clientHeight: h } = container
+      Composite.remove(engine.world, walls)
+      walls = [
+        Bodies.rectangle(-WALL / 2, 0, WALL, h * 4, { isStatic: true }),
+        Bodies.rectangle(w + WALL / 2, 0, WALL, h * 4, { isStatic: true }),
+        Bodies.rectangle(w / 2, h + WALL / 2, w + WALL * 2, WALL, { isStatic: true }),
+      ]
+      Composite.add(engine.world, walls)
+    }
+    placeWalls()
+
+    // arrastar e arremessar: o personagem segue o ponteiro e, ao soltar, mantém a velocidade
+    const mouse = Mouse.create(container)
+    container.removeEventListener('wheel', mouse.mousewheel)
+    container.removeEventListener('mousewheel', mouse.mousewheel)
+    container.removeEventListener('DOMMouseScroll', mouse.mousewheel)
+    const mouseConstraint = MouseConstraint.create(engine, {
+      mouse,
+      constraint: { stiffness: 0.2, damping: 0.1, render: { visible: false } },
+    })
+    Composite.add(engine.world, mouseConstraint)
+    Events.on(mouseConstraint, 'startdrag', () => (container.dataset.dragging = 'true'))
+    Events.on(mouseConstraint, 'enddrag', () => delete container.dataset.dragging)
+
+    function render() {
+      for (const { body, element, width, height } of placed) {
+        const { x, y } = body.position
+        element.style.transform = `translate(${x - width / 2}px, ${y - height / 2}px) rotate(${body.angle}rad)`
+      }
+    }
+
+    function add(index, x, y, spin = 0) {
+      const element = elements[index]
+      const character = characters[index]
+      const { width, height } = sizeOf(character)
+      const body = createBody(character, x, y, width, height)
+      Body.setAngle(body, spin)
+      Body.setAngularVelocity(body, spin * 0.08)
+      Composite.add(engine.world, body)
+      placed.push({ body, element, width, height })
+      element.hidden = false
+    }
+
+    // o personagem da jornada fica no meio, logo abaixo de onde estava a bolinha
+    const heroSize = sizeOf(hero)
+    const heroX = bounds.width / 2
+    const heroY = from ? from.top - bounds.top + from.height / 2 + GROW_DROP : heroSize.height
+    const dropOthers = () =>
+      characters.slice(1).forEach((character, index) => {
+        const drop = () => {
+          const x = DROP_X[index % DROP_X.length] * bounds.width
+          add(index + 1, x, -sizeOf(character).height, index % 2 ? 0.3 : -0.25)
+        }
+        if (reducedMotion) drop()
+        else timers.push(setTimeout(drop, DROP_DELAY + index * DROP_INTERVAL))
+      })
+
+    function loop() {
+      Engine.update(engine, 1000 / 60)
+      render()
+      frame = requestAnimationFrame(loop)
+    }
+
+    if (reducedMotion) {
+      // sem animação: já mostra a pilha pronta
+      add(0, heroX, heroY)
+      dropOthers()
+      for (let step = 0; step < 400; step++) Engine.update(engine, 1000 / 60)
+      render()
+    } else {
+      const element = elements[0]
+      element.hidden = false
+      const target = `translate(${heroX - heroSize.width / 2}px, ${heroY - heroSize.height / 2}px)`
+      element.style.transform = target
+      if (from) {
+        // da bolinha até o personagem: muda de lugar e de tamanho, e o corpo troca de forma
+        const fromX = from.left - bounds.left + from.width / 2
+        const fromY = from.top - bounds.top + from.height / 2
+        const scale = from.width / Math.min(heroSize.width, heroSize.height)
+        const start = `translate(${fromX - heroSize.width / 2}px, ${fromY - heroSize.height / 2}px) scale(${scale})`
+        const grow = { duration: GROW_DURATION, easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)' }
+        element.animate([{ transform: start }, { transform: target }], grow)
+        element
+          .querySelector('[data-dot]')
+          .animate([{ opacity: 1 }, { opacity: 0 }], { ...grow, easing: 'ease-in' })
+        element.querySelector('[data-eyes]')?.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 250,
+          delay: GROW_DURATION - 250,
+          fill: 'backwards',
+        })
+      }
+      timers.push(
+        setTimeout(
+          () => {
+            add(0, heroX, heroY)
+            dropOthers()
+            frame = requestAnimationFrame(loop)
+          },
+          from ? GROW_DURATION : 0,
+        ),
+      )
+    }
+    if (reducedMotion) frame = requestAnimationFrame(loop)
+
+    const resizeObserver = new ResizeObserver(placeWalls)
+    resizeObserver.observe(container)
+
+    return () => {
+      timers.forEach(clearTimeout)
+      if (frame) cancelAnimationFrame(frame)
+      resizeObserver.disconnect()
+      Mouse.clearSourceEvents(mouse)
+      Events.off(mouseConstraint)
+      Composite.clear(engine.world, false)
+      Engine.clear(engine)
+      elements.forEach((element) => element && (element.hidden = true))
+    }
+  }, [hero, from])
+
+  return (
+    <div ref={containerRef} className={styles.stage} aria-hidden="true">
+      {characters.map((character, index) => {
+        const { width, height } = sizeOf(character)
+        return (
+          <div
+            key={character.id}
+            ref={(element) => {
+              elementsRef.current[index] = element
+            }}
+            className={styles.item}
+            style={{ width, height }}
+            hidden
+          >
+            {/* a bolinha da barra, que some enquanto o personagem cresce */}
+            {index === 0 && (
+              <span
+                className={styles.dot}
+                data-dot
+                style={{ backgroundColor: character.color, opacity: 0 }}
+              />
+            )}
+            <Character character={character} className={styles.character} />
+          </div>
+        )
+      })}
+    </div>
+  )
+}

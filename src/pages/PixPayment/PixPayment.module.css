@@ -116,7 +116,7 @@
    1,45s ainda fechando, o arco fica verde
    1,6s  o anel se preenche do centro para fora; a foto e o valor surgem junto
    2,35s o círculo sobe encolhendo, desacelera até parar no alto e a tela segue
-         para /pago, onde ele começa a cair do mesmo ponto, já no tamanho final */
+         para /pago */
 
 .content[data-confirmed='true'] > *,
 .actions[data-confirmed='true'] {

@@ -22,9 +22,9 @@ const CONFIRM_AFTER_OPEN = 12000 // ms
 const COPIED_FEEDBACK = 2000 // ms
 
 // Animação de confirmação (ver .burst no CSS): a tela some, o círculo verde se forma onde
-// estava o QR code, sobe encolhendo e cai na tela /pago, onde vira a sua forma.
+// estava o QR code e sobe encolhendo; em seguida entra a tela /pago.
 const BURST_SIZE = 297 // diâmetro do círculo, em px
-const BURST_LIFT = 110 // quanto o círculo sobe antes de cair, em px
+const BURST_LIFT = 110 // quanto o círculo sobe no fim, em px
 const BURST_DURATION = 3050 // ms até ir para a tela /pago (fim da subida)
 
 const me = users.find((user) => user.id === CURRENT_USER_ID)
@@ -105,8 +105,7 @@ export default function PixPayment() {
     return () => clearTimeout(timer)
   }, [copied])
 
-  // depois da animação, segue para /pago levando a posição do círculo:
-  // a sua forma começa a cair dali
+  // depois da animação, segue para /pago levando a conta já carregada
   useEffect(() => {
     if (!burst) return
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -114,12 +113,7 @@ export default function PixPayment() {
       () =>
         navigate('/pago', {
           replace: true,
-          state: reducedMotion
-            ? null
-            : {
-                entry: { x: burst.x, y: burst.y - BURST_LIFT, size: burst.shape.size },
-                preloaded: { bill, status },
-              },
+          state: { preloaded: { bill, status } },
         }),
       reducedMotion ? 1200 : BURST_DURATION,
     )

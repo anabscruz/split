@@ -14,84 +14,134 @@
   overflow: hidden;
   background: #000;
   color: #fff;
-}
-
-/* "Pago" e "Pendente" logo abaixo do header */
-.summary {
-  position: absolute;
-  top: 138px;
-  left: 0;
-  right: 0;
-  z-index: 1;
-  /* deixa o arrasto das formas passar por cima do texto */
-  pointer-events: none;
-}
-
-/* acima das formas, que caem por trás do header */
-/* fundo preto: as formas entram por trás do header, sem cobrir o título */
-.header {
-  position: relative;
-  z-index: 1;
-  background: #000;
-}
-
-.totals {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 100%;
-  margin: 0;
-  padding: 0 24px;
   font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 300;
-  line-height: normal;
 }
 
-.row {
-  display: flex;
-  justify-content: space-between;
+/* header, contorno da barra, valores e listas: apagam quando a barra vira o personagem */
+.content {
+  height: 100%;
+  overflow-y: auto;
+  animation: content-in 0.5s ease-out both;
 }
 
-.row dd {
-  margin: 0;
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* vindo do Pix, o texto aparece aos poucos enquanto a sua forma cai */
-.summary[data-enter='true'] {
-  animation: summary-in 0.5s ease-out both;
-}
-
-@keyframes summary-in {
+@keyframes content-in {
   from {
     opacity: 0;
   }
 }
 
-/* todos pagaram: os totais saem para o fechamento entrar no lugar */
-.summary[data-leaving='true'] {
+.content [data-dim] {
+  transition: opacity 0.6s ease;
+}
+
+.screen[data-phase='collapsing'] [data-dim] {
+  opacity: 0.3;
+}
+
+.screen[data-phase='pile'] [data-dim] {
   opacity: 0;
-  transform: translateY(-8px);
+  transition-duration: 1.4s;
+}
+
+/* barra a 52px do header (topo a 128px), com 24px nas bordas */
+.progress {
+  margin: 52px 24px 0;
+}
+
+.bar {
+  position: relative;
+  height: 38px;
+}
+
+.track {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #3a3a3a;
+  border-radius: 999px;
+}
+
+/*
+ * Preenchimento na cor do personagem, 2px para dentro do contorno. Enche conforme
+ * --progress e, com todos pagos, encolhe da esquerda até virar uma bolinha na ponta direita.
+ */
+.fill {
+  --inset: 2px;
+  --size: calc(100% - var(--inset) * 2);
+  position: absolute;
+  top: var(--inset);
+  bottom: var(--inset);
+  left: var(--inset);
+  width: max(34px, calc(var(--size) * var(--progress)));
+  border-radius: 999px;
+  background: var(--character-color);
   transition:
-    opacity 0.3s ease,
-    transform 0.3s ease;
+    width 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.screen[data-phase='collapsing'] .fill,
+.screen[data-phase='pile'] .fill {
+  left: calc(100% - var(--inset) - 34px);
+  width: 34px;
+  transition:
+    width 0.8s cubic-bezier(0.65, 0, 0.35, 1),
+    left 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* a bolinha dá lugar ao personagem, que cresce do mesmo lugar */
+.screen[data-phase='pile'] .fill {
+  visibility: hidden;
+}
+
+/* "Pago" à esquerda e "Pendente" à direita, embaixo da barra */
+.totals {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0 0;
+  line-height: 1.2;
+}
+
+.totals dt {
+  font-size: 12px;
+  font-weight: 300;
+}
+
+.totals dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.end {
+  text-align: right;
+}
+
+/* "Pendente" a 64px dos valores, e 64px entre as listas */
+.lists {
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+  margin: 64px 24px 24px;
+}
+
+/* a pessoa que paga desliza de uma lista para a outra; o resto da tela fica parado */
+::view-transition-group(*) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .summary[data-enter='true'] {
+  .content {
     animation: none;
   }
 
-  .summary[data-leaving='true'] {
-    transform: none;
+  .content [data-dim],
+  .fill {
+    transition: none;
   }
 }

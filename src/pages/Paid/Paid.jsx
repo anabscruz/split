@@ -1,39 +1,64 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useLocation } from 'react-router'
 import BillHeader from '@/components/ui/BillHeader'
 import RollingNumber from '@/components/ui/RollingNumber'
 import { getBill, getPaymentStatus } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
+import { getCharacter } from '@/state/character'
 import { CURRENT_USER_ID } from '@/mocks/users'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { getJourney } from '@/state/journey'
 import { getBillTotal, getMyItems, getMyTotals } from '@/utils/myBill'
 import { getPaidBefore, splitPayments } from '@/utils/payments'
-import FallingShapes from './FallingShapes'
-import PaidRecap from './PaidRecap'
+import CharacterPile from './CharacterPile'
+import PayerList from './PayerList'
 import styles from './Paid.module.css'
 
+const FIRST_PAY_DELAY = 1800 // ms até a próxima pessoa pagar, depois de você
+const PAY_INTERVAL = 2400 // ms entre um pagamento e o próximo
+const SETTLE_DELAY = 1400 // ms com a barra cheia antes de ela virar a bolinha
+const COLLAPSE_DURATION = 800 // ms da barra encolhendo até a bolinha (ver .fill no CSS)
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 /**
- * Acompanhamento de pagamento: quem já pagou cai na tela como uma forma colorida.
- * Na jornada 1 você é a primeira; na 2, a forma de quem enviou a nota já está lá.
- * Depois de você, as demais pessoas completam o total da conta. Quando todos pagam, o chão
- * some, as formas caem para fora da tela e entra o fechamento com quanto cada um pagou.
+ * Troca o estado deslizando cada pessoa da lista "Pendente" para a "Pago" (View
+ * Transitions). Sem suporte no navegador, ou com movimento reduzido, troca direto.
+ */
+function withTransition(update) {
+  if (!document.startViewTransition || document.hidden || prefersReducedMotion()) {
+    update()
+    return
+  }
+  // a troca acontece mesmo se a transição for interrompida (ex.: aba em segundo plano)
+  const transition = document.startViewTransition(() => flushSync(update))
+  transition.ready.catch(() => {})
+}
+
+/**
+ * Acompanhamento do pagamento: a barra enche na cor do personagem da jornada conforme as
+ * pessoas pagam, e cada uma passa da lista "Pendente" para a "Pago". Quando todos pagam,
+ * a barra encolhe numa bolinha, que cresce e vira o personagem; a tela apaga e os
+ * personagens dos grupos caem e se empilham na base.
  */
 export default function Paid() {
-  // vindo do Pix: onde estava o círculo da confirmação (a sua forma cai dali) e a conta já
-  // carregada, para a tela abrir sem espera nem salto de tamanho
-  const [fromPix] = useState(useLocation().state ?? {})
-  const entry = fromPix.entry ?? null
-  const [data, setData] = useState(fromPix.preloaded ?? null)
-  // quantas formas já caíram: "Pago" e "Pendente" acompanham o valor delas
-  const [droppedCount, setDroppedCount] = useState(0)
-  // as formas já saíram da tela: mostra o fechamento da conta
-  const [isCleared, setIsCleared] = useState(false)
+  // vindo do Pix: a conta já carregada, para a tela abrir sem espera
+  const [preloaded] = useState(useLocation().state?.preloaded ?? null)
+  const [data, setData] = useState(preloaded)
   const [journey] = useState(getJourney)
+  const [character] = useState(getCharacter)
+  // quantas pessoas já pagaram (null: ainda não sabemos quem pagou antes de você)
+  const [paidCount, setPaidCount] = useState(null)
+  // paying → collapsing (barra vira bolinha) → pile (personagens caem)
+  const [phase, setPhase] = useState('paying')
+  // onde ficou a bolinha: o personagem cresce dali
+  const [dotRect, setDotRect] = useState(null)
+  const fillRef = useRef(null)
   const bill = data?.bill ?? null
   const { selectedIds, sharesByItem, quantitiesByItem } = useSplitSelection(bill)
 
-  const isPreloaded = Boolean(fromPix.preloaded)
+  const isPreloaded = Boolean(preloaded)
   useEffect(() => {
     if (isPreloaded) return
     let ignore = false
@@ -54,68 +79,97 @@ export default function Paid() {
     () => (data ? splitPayments(data.status.payments, myTotal, data.bill, journey) : []),
     [data, myTotal, journey],
   )
-  // quem pagou antes de você já está no chão quando a tela abre
-  const landedCount = bill ? getPaidBefore(bill, journey).length : 0
-  const myIndex = payments.findIndex((payment) => payment.userId === CURRENT_USER_ID)
 
-  // "Pago" e "Pendente" acompanham as formas que já caíram
-  const paid = payments.slice(0, droppedCount).reduce((sum, payment) => sum + payment.amount, 0)
+  // quem pagou antes e você já estão em "Pago" quando a tela abre (abrindo a tela direto,
+  // sem nada seu na conta, você não aparece)
+  const myIndex = payments.findIndex((payment) => payment.userId === CURRENT_USER_ID)
+  const initialCount = myIndex >= 0 ? myIndex + 1 : bill ? getPaidBefore(bill, journey).length : 0
+  const count = paidCount ?? initialCount
+  const isAllPaid = payments.length > 0 && count >= payments.length
+
+  // as demais pessoas pagam uma de cada vez; com todos pagos, a barra vira a bolinha
+  useEffect(() => {
+    if (!bill || phase !== 'paying') return undefined
+    const reduced = prefersReducedMotion()
+    if (!isAllPaid) {
+      const delay = count === initialCount ? FIRST_PAY_DELAY : PAY_INTERVAL
+      const timer = setTimeout(() => withTransition(() => setPaidCount(count + 1)), delay)
+      return () => clearTimeout(timer)
+    }
+    const timer = setTimeout(() => setPhase(reduced ? 'pile' : 'collapsing'), SETTLE_DELAY)
+    return () => clearTimeout(timer)
+  }, [bill, phase, count, initialCount, isAllPaid])
+
+  useEffect(() => {
+    if (phase !== 'collapsing') return undefined
+    const timer = setTimeout(() => {
+      setDotRect(fillRef.current?.getBoundingClientRect() ?? null)
+      setPhase('pile')
+    }, COLLAPSE_DURATION)
+    return () => clearTimeout(timer)
+  }, [phase])
+
+  const paidList = payments.slice(0, count)
+  const pendingList = payments.slice(count)
+  const paid = paidList.reduce((sum, payment) => sum + payment.amount, 0)
   const pending = Math.max(billTotal - paid, 0)
+  const progress = billTotal > 0 ? Math.min(paid / billTotal, 1) : 0
 
   return (
     <div className={styles.page}>
-      <main className={styles.screen} aria-busy={!data}>
+      <main
+        className={styles.screen}
+        aria-busy={!data}
+        data-phase={phase}
+        style={{ '--character-color': character.color }}
+      >
         {data && (
           <>
-            {/* depois do pagamento o header leva o menu no lugar da seta de voltar */}
-            <div className={styles.header}>
-              <BillHeader title={data.bill.title} withMenu />
+            {/* data-dim: o que apaga quando a barra vira o personagem (a barra cheia não) */}
+            <div className={styles.content} inert={phase === 'pile'}>
+              {/* depois do pagamento o header leva o menu no lugar da seta de voltar */}
+              <div data-dim>
+                <BillHeader title={data.bill.title} withMenu />
+              </div>
+
+              <section className={styles.progress} aria-label="Pagamento da conta">
+                <div
+                  className={styles.bar}
+                  role="progressbar"
+                  aria-label="Pago"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(progress * 100)}
+                >
+                  <span className={styles.track} data-dim />
+                  <span ref={fillRef} className={styles.fill} style={{ '--progress': progress }} />
+                </div>
+                <dl className={styles.totals} data-dim>
+                  <div>
+                    <dt>Pago</dt>
+                    {/* os números rolam a cada pagamento */}
+                    <dd>
+                      <RollingNumber value={formatCurrency(paid)} />
+                    </dd>
+                  </div>
+                  <div className={styles.end}>
+                    <dt>Pendente</dt>
+                    <dd>
+                      <RollingNumber value={formatCurrency(pending)} />
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+
+              <div className={styles.lists} data-dim>
+                {pendingList.length > 0 && (
+                  <PayerList id="pending" title="Pendente" payments={pendingList} isPending />
+                )}
+                <PayerList id="paid" title="Pago" payments={paidList} />
+              </div>
             </div>
 
-            <section
-              className={styles.summary}
-              data-enter={entry ? 'true' : undefined}
-              data-leaving={isCleared ? 'true' : undefined}
-              aria-hidden={isCleared}
-            >
-              <dl className={styles.totals}>
-                <div className={styles.row}>
-                  <dt>Pago</dt>
-                  {/* os números rolam a cada pagamento, como a sua parte no header */}
-                  <dd>
-                    <RollingNumber value={formatCurrency(paid)} />
-                  </dd>
-                </div>
-                <div className={styles.row}>
-                  <dt>Pendente</dt>
-                  <dd>
-                    <RollingNumber value={formatCurrency(pending)} />
-                  </dd>
-                </div>
-              </dl>
-            </section>
-
-            {isCleared ? (
-              <PaidRecap payments={payments} total={paid} />
-            ) : (
-              <FallingShapes
-                payments={payments}
-                landedCount={landedCount}
-                // só a sua forma sai do círculo do Pix, e só se vier logo depois de quem já pagou
-                entry={myIndex === landedCount ? entry : null}
-                onDrop={setDroppedCount}
-                onCleared={() => setIsCleared(true)}
-              />
-            )}
-
-            {/* versão em texto de quem pagou, para leitores de tela */}
-            <ul className={styles.srOnly}>
-              {payments.map((payment) => (
-                <li key={payment.userId}>
-                  {payment.person.name} pagou {formatCurrency(payment.amount)}
-                </li>
-              ))}
-            </ul>
+            {phase === 'pile' && <CharacterPile hero={character} from={dotRect} />}
           </>
         )}
       </main>
