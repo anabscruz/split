@@ -6,19 +6,24 @@ import styles from './CharacterPile.module.css'
 
 const { Engine, Composite, Bodies, Body, Mouse, MouseConstraint, Events } = Matter
 
-const SIZE = 140 // lado maior de cada personagem, em px
+const HERO_SIZE = 201 // lado maior do personagem da jornada, o maior da pilha (Figma)
+const HERO_X = 0.25 // onde ele cai, em fração da largura (à esquerda, como no Figma)
 const SHAPE_DURATION = 350 // ms da bolinha virando a forma do personagem, ainda na barra
 const GROW_DURATION = 900 // ms da forma crescendo até o tamanho final
-const GROW_DROP = 36 // quanto o personagem desce enquanto cresce, em px
 const SETTLE_STEPS = 360 // passos de simulação para os outros grupos já estarem parados
 const FADE_IN = 1200 // ms dos outros grupos aparecendo enquanto a tela apaga
-// onde fica cada um dos outros grupos, em fração da largura, e a inclinação de cada um
-const RESTING = [
-  { x: 0.2, angle: -0.2 },
-  { x: 0.8, angle: 0.25 },
-  { x: 0.5, angle: 0.1 },
-  { x: 0.3, angle: -0.3 },
-]
+// Os outros grupos, por forma do personagem: tamanho (lado maior, em px), onde ficam
+// (fração da largura) e a inclinação, como no Figma. Dois círculos: o segundo usa o
+// segundo lugar da lista.
+const RESTING = {
+  circle: [
+    { size: 166, x: 0.79, angle: 0 },
+    { size: 160, x: 0.2, angle: -0.35 },
+  ],
+  star: [{ size: 111, x: 0.47, angle: -0.2 }],
+  arch: [{ size: 100, x: 0.5, angle: 0.32 }],
+  'rounded-square': [{ size: 65, x: 0.9, angle: 0.33 }],
+}
 const WALL = 200 // espessura das paredes invisíveis
 
 const BODY_OPTIONS = { restitution: 0.3, friction: 0.5, frictionAir: 0.012, density: 0.002 }
@@ -45,14 +50,28 @@ function createBody(character, x, y, width, height) {
   }
 }
 
-/** O personagem da jornada primeiro, depois os dos outros grupos. */
-function pileOf(hero) {
-  return [hero, ...CHARACTERS.filter((character) => character.id !== hero.id)]
+function sizeOf(character, size) {
+  const scale = size / Math.max(character.width, character.height)
+  return { width: character.width * scale, height: character.height * scale }
 }
 
-function sizeOf(character) {
-  const scale = SIZE / Math.max(character.width, character.height)
-  return { width: character.width * scale, height: character.height * scale }
+/**
+ * Tamanho, lugar e inclinação de cada personagem: o da jornada primeiro e maior; os dos
+ * outros grupos do maior para o menor (os menores se acomodam por cima).
+ */
+function pileOf(hero) {
+  const used = {}
+  const others = CHARACTERS.filter((character) => character.id !== hero.id).map((character) => {
+    const slots = RESTING[character.shape]
+    const index = used[character.shape] ?? 0
+    used[character.shape] = index + 1
+    return { character, ...slots[Math.min(index, slots.length - 1)] }
+  })
+  others.sort((a, b) => b.size - a.size)
+  return [{ character: hero, size: HERO_SIZE, x: HERO_X, angle: 0 }, ...others].map((item) => ({
+    ...item,
+    ...sizeOf(item.character, item.size),
+  }))
 }
 
 /**
@@ -115,8 +134,7 @@ export default function CharacterPile({ hero, from }) {
 
     function add(index, x, y, angle = 0) {
       const element = elements[index]
-      const character = characters[index]
-      const { width, height } = sizeOf(character)
+      const { character, width, height } = characters[index]
       const body = createBody(character, x, y, width, height)
       Body.setAngle(body, angle)
       Composite.add(engine.world, body)
@@ -125,10 +143,10 @@ export default function CharacterPile({ hero, from }) {
     }
 
     // os outros grupos já estão parados na base: simula a queda deles antes de mostrar
-    characters.slice(1).forEach((character, index) => {
-      const { x, angle } = RESTING[index % RESTING.length]
-      const height = sizeOf(character).height
-      add(index + 1, x * bounds.width, bounds.height - height / 2 - index * height, angle)
+    let stackTop = bounds.height
+    characters.slice(1).forEach(({ x, angle, height }, index) => {
+      add(index + 1, x * bounds.width, stackTop - height / 2, angle)
+      stackTop -= height
     })
     for (let step = 0; step < SETTLE_STEPS; step++) Engine.update(engine, 1000 / 60)
     render()
@@ -138,10 +156,10 @@ export default function CharacterPile({ hero, from }) {
       })
     }
 
-    // o personagem da jornada fica no meio, logo abaixo de onde estava a bolinha
-    const heroSize = sizeOf(hero)
-    const heroX = bounds.width / 2
-    const heroY = from ? from.top - bounds.top + from.height / 2 + GROW_DROP : heroSize.height
+    // o personagem da jornada cresce até ficar com o topo na altura da bolinha, à esquerda
+    const heroSize = characters[0]
+    const heroX = HERO_X * bounds.width
+    const heroY = from ? from.top - bounds.top + heroSize.height / 2 : heroSize.height
 
     function loop() {
       Engine.update(engine, 1000 / 60)
@@ -211,8 +229,7 @@ export default function CharacterPile({ hero, from }) {
 
   return (
     <div ref={containerRef} className={styles.stage} aria-hidden="true">
-      {characters.map((character, index) => {
-        const { width, height } = sizeOf(character)
+      {characters.map(({ character, width, height }, index) => {
         return (
           <div
             key={character.id}

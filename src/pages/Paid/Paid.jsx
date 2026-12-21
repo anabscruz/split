@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useLocation } from 'react-router'
+import starDark from '@/assets/shapes/star-dark.svg'
 import BillHeader from '@/components/ui/BillHeader'
 import { getBill, getPaymentStatus } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
@@ -157,6 +158,26 @@ export default function Paid() {
                 )}
                 <PayerList id="paid" title="Pago" payments={paidList} />
               </div>
+            </div>
+
+            {/* estado final (Figma): título e a estrela escura atrás dos personagens */}
+            <div className={styles.finished} aria-live="polite">
+              {phase === 'pile' && (
+                <>
+                  <img
+                    src={starDark}
+                    alt=""
+                    width="249.69"
+                    height="245.06"
+                    className={styles.finishedStar}
+                  />
+                  <h2 className={styles.finishedTitle}>
+                    Evento
+                    <br />
+                    finalizado
+                  </h2>
+                </>
+              )}
             </div>
 
             {phase === 'pile' && <CharacterPile hero={character} from={dotRect} />}

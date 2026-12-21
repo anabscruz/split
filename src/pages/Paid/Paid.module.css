@@ -113,6 +113,40 @@
   margin: 64px 24px 24px;
 }
 
+/* Estado final (Figma, frame de 402 × 874): abaixo dos personagens e do header */
+.finished {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* a mesma estrela escura da home, cortada no canto de cima */
+.finishedStar {
+  position: absolute;
+  top: -87px;
+  right: -135px;
+  animation: finished-in 1.2s ease-out 0.4s backwards;
+}
+
+.finishedTitle {
+  position: absolute;
+  top: 264px;
+  left: 29px;
+  margin: 0;
+  font-size: 49px;
+  font-weight: 200;
+  line-height: 49px;
+  /* entra depois que o personagem já está crescendo */
+  animation: finished-in 0.8s ease-out 1.2s backwards;
+}
+
+@keyframes finished-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* a pessoa que paga desliza de uma lista para a outra; o resto da tela fica parado */
 ::view-transition-group(*) {
   animation-duration: 0.5s;
@@ -125,7 +159,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .content {
+  .content,
+  .finishedStar,
+  .finishedTitle {
     animation: none;
   }
 
