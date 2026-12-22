@@ -1,21 +1,19 @@
 import { getMyShare } from './splitPrice'
 
 /**
- * Itens da sua conta, cada um com a sua parte do valor.
- * `myQuantity`: unidades que você consumiu; `amount`: valor dessas unidades;
- * `myShare`: quanto você paga delas, se divide com outras pessoas.
+ * Itens da sua conta, cada um com a sua parte do valor. Um item entra sempre inteiro (todas
+ * as unidades da nota): `amount` é o valor delas e `myShare`, quanto você paga, se divide
+ * com outras pessoas.
  */
-export function getMyItems(items, selectedIds, sharesByItem, quantitiesByItem = {}) {
+export function getMyItems(items, selectedIds, sharesByItem) {
   return items
     .filter((item) => selectedIds.has(item.id))
     .map((item) => {
       const sharedWith = sharesByItem[item.id] ?? []
-      const myQuantity = quantitiesByItem[item.id] ?? 1
-      const amount = item.price * myQuantity
+      const amount = item.price * item.quantity
       return {
         ...item,
         sharedWith,
-        myQuantity,
         amount,
         myShare: getMyShare(amount, sharedWith.length),
       }

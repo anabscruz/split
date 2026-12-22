@@ -26,7 +26,7 @@ export default function PixPayment() {
   const [status, setStatus] = useState(null)
   const [copied, setCopied] = useState(false)
   const [isConfirmed, setIsConfirmed] = useState(false)
-  const { selectedIds, sharesByItem, quantitiesByItem } = useSplitSelection(bill)
+  const { selectedIds, sharesByItem } = useSplitSelection(bill)
 
   useEffect(() => {
     let ignore = false
@@ -41,8 +41,7 @@ export default function PixPayment() {
   }, [])
 
   const total = bill
-    ? getMyTotals(bill.fees, getMyItems(bill.items, selectedIds, sharesByItem, quantitiesByItem))
-        .total
+    ? getMyTotals(bill.fees, getMyItems(bill.items, selectedIds, sharesByItem)).total
     : 0
   const pixCode = useMemo(() => buildPixPayload(total), [total])
 

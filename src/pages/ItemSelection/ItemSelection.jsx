@@ -27,15 +27,7 @@ export default function ItemSelection() {
   // ({ exitingId, step }, step 1 = próximo item, -1 = anterior)
   const [sheetSwap, setSheetSwap] = useState(null)
   // o que está na sua conta fica num estado compartilhado com a tela de pagamento
-  const {
-    selectedIds,
-    sharesByItem,
-    quantitiesByItem,
-    toggleItem,
-    setItemQuantity,
-    setItemShares,
-    toggleSharePerson,
-  } = useSplitSelection(bill)
+  const { selectedIds, sharesByItem, toggleItem, toggleSharePerson } = useSplitSelection(bill)
 
   useEffect(() => {
     if (preloaded) return
@@ -65,24 +57,9 @@ export default function ItemSelection() {
     setFocusedId(null)
   }, [])
 
-  /**
-   * Confirmação do card de detalhes.
-   * - toggle: item de uma unidade, adiciona ou remove;
-   * - quantity: só as unidades que você consumiu, sem dividir;
-   * - split: todas as unidades, divididas com as pessoas escolhidas no card;
-   * - full: todas as unidades só na sua conta;
-   * - remove: tira da sua conta.
-   */
-  function confirmFocusedItem({ mode, quantity }) {
-    const item = bill.items.find((entry) => entry.id === focusedId)
-    const isAdded = selectedIds.has(focusedId)
-    if (mode === 'toggle' || mode === 'remove') {
-      if (mode === 'toggle' || isAdded) toggleItem(focusedId)
-    } else {
-      setItemQuantity(focusedId, mode === 'quantity' ? quantity : item.quantity)
-      if (mode !== 'split') setItemShares(focusedId, [])
-      if (!isAdded) toggleItem(focusedId)
-    }
+  // confirmação do card de detalhes: adiciona o item à sua conta (ou tira)
+  function confirmFocusedItem() {
+    toggleItem(focusedId)
     closeFocus()
   }
 
@@ -91,7 +68,7 @@ export default function ItemSelection() {
   }
 
   // sua parte: couvert (se houver) desde o início + cada item (valor ÷ pessoas na divisão) com a taxa de serviço
-  const myItems = getMyItems(bill.items, selectedIds, sharesByItem, quantitiesByItem)
+  const myItems = getMyItems(bill.items, selectedIds, sharesByItem)
   const myTotal = getMyTotals(bill.fees, myItems).total
   const hasAmount = myTotal > 0
   const focusedItem = bill.items.find((item) => item.id === focusedId)
@@ -110,7 +87,6 @@ export default function ItemSelection() {
   const sheetProps = (item) => ({
     item,
     isAdded: selectedIds.has(item.id),
-    addedQuantity: quantitiesByItem[item.id] ?? 1,
     currentUser: people.currentUser,
     people: people.others,
     sharedWithIds: sharesByItem[item.id] ?? [],

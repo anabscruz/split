@@ -19,7 +19,6 @@ export const bill = {
   sentBy: 'u1',
   // itens que já estariam na sua conta ao abrir a conferência, por exemplo:
   // { itemId: 'fries', sharedWith: ['u1', 'u2'] }
-  // { itemId: 'cha-de-limao', quantity: 2 }
   // Vazio: sua parte começa em R$ 0.
   initialSelection: [],
   // o que as outras pessoas estão fazendo nos itens agora, na conferência:

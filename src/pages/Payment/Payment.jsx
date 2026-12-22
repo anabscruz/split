@@ -19,7 +19,7 @@ export default function Payment() {
   const navigate = useNavigate()
   const [bill, setBill] = useState(null)
   const [people, setPeople] = useState(null)
-  const { selectedIds, sharesByItem, quantitiesByItem } = useSplitSelection(bill)
+  const { selectedIds, sharesByItem } = useSplitSelection(bill)
 
   useEffect(() => {
     let ignore = false
@@ -37,7 +37,7 @@ export default function Payment() {
     return <div className={styles.page} aria-busy="true" />
   }
 
-  const myItems = getMyItems(bill.items, selectedIds, sharesByItem, quantitiesByItem)
+  const myItems = getMyItems(bill.items, selectedIds, sharesByItem)
   const { consumption, feeLines: fees, feesTotal, total } = getMyTotals(bill.fees, myItems)
 
   const nameOf = (personId) =>
@@ -61,7 +61,7 @@ export default function Payment() {
               return (
                 <div key={item.id} className={`${styles.row} ${styles.itemRow}`}>
                   <dt>
-                    {item.myQuantity > 1 && `${item.myQuantity}× `}
+                    {item.quantity > 1 && `${item.quantity}× `}
                     {item.name}
                   </dt>
                   <dd>{formatItemPrice(item, item.myShare)}</dd>

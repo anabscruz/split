@@ -77,7 +77,7 @@ function PaidScreen() {
   const [gaugeRect, setGaugeRect] = useState(null)
   const gaugeRef = useRef(null)
   const bill = data?.bill ?? null
-  const { selectedIds, sharesByItem, quantitiesByItem } = useSplitSelection(bill)
+  const { selectedIds, sharesByItem } = useSplitSelection(bill)
 
   const isPreloaded = Boolean(preloaded)
   useEffect(() => {
@@ -93,8 +93,7 @@ function PaidScreen() {
 
   const billTotal = bill ? getBillTotal(bill) : 0
   const myTotal = bill
-    ? getMyTotals(bill.fees, getMyItems(bill.items, selectedIds, sharesByItem, quantitiesByItem))
-        .total
+    ? getMyTotals(bill.fees, getMyItems(bill.items, selectedIds, sharesByItem)).total
     : 0
   const payments = useMemo(() => {
     if (!data) return []
