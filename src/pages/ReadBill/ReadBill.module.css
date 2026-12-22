@@ -53,6 +53,18 @@
   pointer-events: auto;
 }
 
+/* sombra curta e leve no título e na seta: separa o traço fino da textura do papel sem
+   manchar a foto */
+.header h1 {
+  text-shadow:
+    0 0 6px rgb(0 0 0 / 0.35),
+    0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+.header button img {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
+}
+
 /* ---------- Botão de captura ---------- */
 /* círculo de 84px a 38px da base, centralizado */
 .shutter {
