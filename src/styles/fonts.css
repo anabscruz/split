@@ -1,6 +1,6 @@
 /* Neue Haas Grotesk Display Pro, servida pelo próprio app: sem ela instalada no computador,
    a tela cairia na Inter. Só os pesos usados, no mesmo peso CSS que a fonte instalada declara
-   (200 XThin, 300 Thin, 400 Light, 500 Roman; o 450 dos botões casa com a Roman). */
+   (200 XThin, 300 Thin, 400 Light, 500 Roman, o regular). */
 @font-face {
   font-family: 'Neue Haas Grotesk Display Pro';
   font-style: normal;

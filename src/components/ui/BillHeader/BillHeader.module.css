@@ -9,7 +9,7 @@
   padding: 0 24px;
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 200;
+  font-weight: 500; /* 55 Roman, o regular da Neue Haas */
   line-height: normal;
   color: #fff;
 }
