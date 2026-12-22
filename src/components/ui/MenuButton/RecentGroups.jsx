@@ -4,6 +4,7 @@ import { recentGroups } from '@/mocks/groups'
 import Character from '@/components/ui/Character'
 import { playMenuMorph } from './menuMorph'
 import styles from './RecentGroups.module.css'
+import useDragScroll from './useDragScroll'
 
 const CHARACTER_SIZE = 254 // lado maior do personagem no card, em px
 
@@ -33,7 +34,8 @@ function groupsWithCharacters() {
 /**
  * Carrossel de grupos recentes do menu: um personagem por grupo, com o nome e o estado da
  * conta embaixo. Convite novo tem a bolinha verde; conta aberta, a laranja; conta
- * finalizada, nenhuma. A conta desta jornada leva de volta para ela.
+ * finalizada, nenhuma. A conta desta jornada leva de volta para ela. No desktop, dá para
+ * arrastar o carrossel com o mouse.
  * @param {() => void} onOpenCurrent Abre a conta desta jornada.
  * @param {DOMRect | null} [iconRect] Posição do ícone do menu: na abertura, as formas dele
  *   viram os personagens (ver menuMorph.js). Sem ele, os grupos só sobem.
@@ -42,6 +44,7 @@ export default function RecentGroups({ onOpenCurrent, iconRect = null }) {
   const listRef = useRef(null)
   const groups = groupsWithCharacters()
   const morph = Boolean(iconRect) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  useDragScroll(listRef)
 
   useLayoutEffect(() => {
     if (!morph || !listRef.current) return

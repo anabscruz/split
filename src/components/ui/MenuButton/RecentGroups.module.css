@@ -12,6 +12,24 @@
   overscroll-behavior-x: contain;
 }
 
+/* no desktop, o carrossel se arrasta com o mouse (useDragScroll.js) */
+@media (pointer: fine) {
+  .carousel {
+    cursor: grab;
+  }
+}
+
+/* arrastando: sem encaixe nem seleção de texto, e o cursor de "segurando" em tudo */
+.carousel[data-dragging] {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
+.carousel[data-dragging] * {
+  cursor: grabbing;
+}
+
 .carousel::-webkit-scrollbar {
   display: none;
 }
