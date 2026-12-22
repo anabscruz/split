@@ -8,23 +8,6 @@
   height: 100%;
 }
 
-/* altura do líquido: de --empty (vazio) a --full (cheio), conforme --progress */
-.level {
-  transform: translateY(calc(var(--empty) + (var(--full) - var(--empty)) * var(--progress)));
-  transition: transform 1.2s cubic-bezier(0.33, 1, 0.68, 1);
-}
-
-/* a superfície ondula sem parar */
-.wave {
-  animation: wave 2.6s linear infinite;
-}
-
-@keyframes wave {
-  to {
-    transform: translateX(var(--wave));
-  }
-}
-
 /* olhos fechados enquanto enche; cheio, abrem do centro */
 .gauge [data-eyes] {
   transform-box: fill-box;
@@ -38,12 +21,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .level,
   .gauge [data-eyes] {
     transition: none;
-  }
-
-  .wave {
-    animation: none;
   }
 }
