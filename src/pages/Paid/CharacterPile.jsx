@@ -7,9 +7,8 @@ import styles from './CharacterPile.module.css'
 const { Engine, Composite, Bodies, Body, Mouse, MouseConstraint, Events } = Matter
 
 const HERO_SIZE = 201 // lado maior do personagem da jornada, o maior da pilha (Figma)
-const HERO_X = 0.25 // onde ele cai, em fração da largura (à esquerda, como no Figma)
-const SHAPE_DURATION = 350 // ms da bolinha virando a forma do personagem, ainda na barra
-const GROW_DURATION = 900 // ms da forma crescendo até o tamanho final
+const HERO_X = 0.25 // onde ele fica sem o progresso de onde cair (à esquerda, como no Figma)
+const HERO_PUSH = -2.2 // empurrão para a esquerda ao cair, para parar perto de onde o Figma o põe
 const SETTLE_STEPS = 360 // passos de simulação para os outros grupos já estarem parados
 const FADE_IN = 1200 // ms dos outros grupos aparecendo enquanto a tela apaga
 // Os outros grupos, por forma do personagem: tamanho (lado maior, em px), onde ficam
@@ -75,13 +74,12 @@ function pileOf(hero) {
 }
 
 /**
- * Final do pagamento: a bolinha da barra vira a forma do personagem da jornada, que
- * cresce e cai
- * sobre os personagens dos outros grupos de que você já participou. Eles já estão
- * empilhados na base e aparecem enquanto a tela apaga. Física real (Matter.js): dá para
- * pegar, arrastar e arremessar os personagens.
- * @param {object} hero Personagem da jornada (cresce da bolinha).
- * @param {DOMRect | null} from Onde está a bolinha. Sem ela, o personagem já começa grande.
+ * Final do pagamento: o personagem da jornada, cheio e de olhos abertos, cai de onde estava
+ * o progresso sobre os personagens dos outros grupos de que você já participou. Eles já
+ * estão empilhados na base e aparecem enquanto a tela apaga. Física real (Matter.js): dá
+ * para pegar, arrastar e arremessar os personagens.
+ * @param {object} hero Personagem da jornada.
+ * @param {DOMRect | null} from Onde estava o personagem do progresso. Sem ele, cai do topo.
  */
 export default function CharacterPile({ hero, from }) {
   const containerRef = useRef(null)
@@ -96,7 +94,6 @@ export default function CharacterPile({ hero, from }) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const engine = Engine.create({ gravity: { y: 1 } })
     const placed = [] // { body, element, width, height }
-    const timers = []
     let frame = null
 
     let walls = []
@@ -156,10 +153,10 @@ export default function CharacterPile({ hero, from }) {
       })
     }
 
-    // o personagem da jornada cresce até ficar com o topo na altura da bolinha, à esquerda
+    // o personagem da jornada parte de onde estava o progresso (do mesmo tamanho)
     const heroSize = characters[0]
-    const heroX = HERO_X * bounds.width
-    const heroY = from ? from.top - bounds.top + heroSize.height / 2 : heroSize.height
+    const heroX = from ? from.left - bounds.left + from.width / 2 : HERO_X * bounds.width
+    const heroY = from ? from.top - bounds.top + from.height / 2 : heroSize.height
 
     function loop() {
       Engine.update(engine, 1000 / 60)
@@ -167,56 +164,20 @@ export default function CharacterPile({ hero, from }) {
       frame = requestAnimationFrame(loop)
     }
 
+    add(0, heroX, heroY)
     if (reducedMotion) {
       // sem animação: já mostra a pilha pronta
-      add(0, heroX, heroY)
       for (let step = 0; step < SETTLE_STEPS; step++) Engine.update(engine, 1000 / 60)
-      render()
-    } else {
-      const element = elements[0]
-      element.hidden = false
-      const target = `translate(${heroX - heroSize.width / 2}px, ${heroY - heroSize.height / 2}px)`
-      element.style.transform = target
-      if (from) {
-        // primeiro, ainda na ponta da barra, a bolinha vira a forma do personagem (sem os
-        // olhos); depois a forma vai para o meio crescendo, e os olhos abrem no fim
-        const fromX = from.left - bounds.left + from.width / 2
-        const fromY = from.top - bounds.top + from.height / 2
-        const scale = from.width / Math.min(heroSize.width, heroSize.height)
-        const start = `translate(${fromX - heroSize.width / 2}px, ${fromY - heroSize.height / 2}px) scale(${scale})`
-        element.querySelector('[data-dot]').animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: SHAPE_DURATION,
-          easing: 'ease-in-out',
-        })
-        element.animate([{ transform: start }, { transform: target }], {
-          duration: GROW_DURATION,
-          delay: SHAPE_DURATION,
-          easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)',
-          fill: 'backwards',
-        })
-        element.querySelector('[data-eyes]')?.animate([{ opacity: 0 }, { opacity: 1 }], {
-          duration: 250,
-          delay: SHAPE_DURATION + GROW_DURATION - 250,
-          fill: 'backwards',
-        })
-      }
-      timers.push(
-        setTimeout(
-          () => {
-            add(0, heroX, heroY)
-            frame = requestAnimationFrame(loop)
-          },
-          from ? SHAPE_DURATION + GROW_DURATION : 0,
-        ),
-      )
+    } else if (from) {
+      Body.setVelocity(placed.at(-1).body, { x: HERO_PUSH, y: 0 })
     }
-    if (reducedMotion) frame = requestAnimationFrame(loop)
+    render()
+    frame = requestAnimationFrame(loop)
 
     const resizeObserver = new ResizeObserver(placeWalls)
     resizeObserver.observe(container)
 
     return () => {
-      timers.forEach(clearTimeout)
       if (frame) cancelAnimationFrame(frame)
       resizeObserver.disconnect()
       Mouse.clearSourceEvents(mouse)
@@ -240,14 +201,6 @@ export default function CharacterPile({ hero, from }) {
             style={{ width, height }}
             hidden
           >
-            {/* a bolinha da barra, que some dando lugar à forma do personagem */}
-            {index === 0 && (
-              <span
-                className={styles.dot}
-                data-dot
-                style={{ backgroundColor: character.color, opacity: 0 }}
-              />
-            )}
             <Character character={character} className={styles.character} />
           </div>
         )

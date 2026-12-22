@@ -17,7 +17,7 @@
   font-family: var(--font-display);
 }
 
-/* header, contorno da barra, valores e listas: apagam quando a barra vira o personagem */
+/* header e listas: apagam quando o personagem acorda */
 .content {
   height: 100%;
   overflow-y: auto;
@@ -35,7 +35,7 @@
   transition: opacity 0.6s ease;
 }
 
-.screen[data-phase='collapsing'] [data-dim] {
+.screen[data-phase='awake'] [data-dim] {
   opacity: 0.3;
 }
 
@@ -55,62 +55,24 @@
   transition-delay: 0.6s;
 }
 
-/* barra a 52px do header (topo a 128px), com 24px nas bordas */
+/* personagem do progresso a 52px do header, centralizado (Figma) */
 .progress {
-  margin: 52px 24px 0;
+  display: flex;
+  justify-content: center;
+  margin-top: 52px;
 }
 
-.bar {
-  position: relative;
-  height: 38px;
-}
-
-.track {
-  position: absolute;
-  inset: 0;
-  border: 1px solid #3a3a3a;
-  border-radius: 999px;
-}
-
-/*
- * Preenchimento na cor do personagem, 2px para dentro do contorno. Enche conforme
- * --progress e, com todos pagos, encolhe da esquerda até virar uma bolinha na ponta direita.
- */
-.fill {
-  --inset: 2px;
-  --size: calc(100% - var(--inset) * 2);
-  position: absolute;
-  top: var(--inset);
-  bottom: var(--inset);
-  left: var(--inset);
-  width: max(34px, calc(var(--size) * var(--progress)));
-  border-radius: 999px;
-  background: var(--character-color);
-  transition:
-    width 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    left 0.8s cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.screen[data-phase='collapsing'] .fill,
-.screen[data-phase='pile'] .fill {
-  left: calc(100% - var(--inset) - 34px);
-  width: 34px;
-  transition:
-    width 0.8s cubic-bezier(0.65, 0, 0.35, 1),
-    left 0.8s cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-/* a bolinha dá lugar ao personagem, que cresce do mesmo lugar */
-.screen[data-phase='pile'] .fill {
+/* no final ele dá lugar ao mesmo personagem na pilha, que cai dali */
+.screen[data-phase='pile'] .progress {
   visibility: hidden;
 }
 
-/* "Pendente" a 64px da barra, e 64px entre as listas */
+/* "Pendente" a 52px do personagem, e 52px entre as listas */
 .lists {
   display: flex;
   flex-direction: column;
-  gap: 64px;
-  margin: 64px 24px 24px;
+  gap: 52px;
+  margin: 52px 24px 24px;
 }
 
 /* Estado final (Figma, frame de 402 × 874): abaixo dos personagens e do header */
@@ -165,8 +127,7 @@
     animation: none;
   }
 
-  .content [data-dim],
-  .fill {
+  .content [data-dim] {
     transition: none;
   }
 }

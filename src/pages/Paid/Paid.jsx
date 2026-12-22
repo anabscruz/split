@@ -11,14 +11,15 @@ import { formatCurrency } from '@/utils/formatCurrency'
 import { getJourney } from '@/state/journey'
 import { getBillTotal, getMyItems, getMyTotals } from '@/utils/myBill'
 import { getPaidBefore, splitPayments } from '@/utils/payments'
+import CharacterGauge from './CharacterGauge'
 import CharacterPile from './CharacterPile'
 import PayerList from './PayerList'
 import styles from './Paid.module.css'
 
 const FIRST_PAY_DELAY = 1800 // ms até a próxima pessoa pagar, depois de você
 const PAY_INTERVAL = 2400 // ms entre um pagamento e o próximo
-const SETTLE_DELAY = 1400 // ms com a barra cheia antes de ela virar a bolinha
-const COLLAPSE_DURATION = 800 // ms da barra encolhendo até a bolinha (ver .fill no CSS)
+const WAKE_DELAY = 1500 // ms entre o último pagamento e os olhos abrirem (o líquido sobe 1,2s)
+const AWAKE_DURATION = 1900 // ms de olhos abertos (abrem e piscam) antes de ele cair
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -57,10 +58,10 @@ export default function Paid() {
 }
 
 /**
- * Acompanhamento do pagamento: a barra enche na cor do personagem da jornada conforme as
- * pessoas pagam, e cada uma passa da lista "Pendente" para a "Pago". Quando todos pagam,
- * a barra encolhe numa bolinha, que cresce e vira o personagem; a tela apaga e os
- * personagens dos grupos caem e se empilham na base.
+ * Acompanhamento do pagamento: o personagem da jornada começa apagado e a cor dele sobe
+ * como um líquido conforme as pessoas pagam; cada uma passa da lista "Pendente" para a
+ * "Pago". Quando todos pagam, os olhos abrem e piscam; a tela apaga e ele cai sobre os
+ * personagens dos outros grupos, já empilhados na base.
  */
 function PaidScreen() {
   // vindo do Pix: a conta já carregada, para a tela abrir sem espera
@@ -70,11 +71,11 @@ function PaidScreen() {
   const [character] = useState(getCharacter)
   // quantas pessoas já pagaram (null: ainda não sabemos quem pagou antes de você)
   const [paidCount, setPaidCount] = useState(null)
-  // paying → collapsing (barra vira bolinha) → pile (personagens caem)
+  // paying → awake (cheio, os olhos abrem) → pile (ele cai na pilha)
   const [phase, setPhase] = useState('paying')
-  // onde ficou a bolinha: o personagem cresce dali
-  const [dotRect, setDotRect] = useState(null)
-  const fillRef = useRef(null)
+  // onde estava o personagem do progresso: ele cai dali
+  const [gaugeRect, setGaugeRect] = useState(null)
+  const gaugeRef = useRef(null)
   const bill = data?.bill ?? null
   const { selectedIds, sharesByItem, quantitiesByItem } = useSplitSelection(bill)
 
@@ -112,7 +113,7 @@ function PaidScreen() {
   const count = paidCount ?? initialCount
   const isAllPaid = payments.length > 0 && count >= payments.length
 
-  // as demais pessoas pagam uma de cada vez; com todos pagos, a barra vira a bolinha
+  // as demais pessoas pagam uma de cada vez; com todos pagos, o personagem acorda
   useEffect(() => {
     if (!bill || phase !== 'paying') return undefined
     const reduced = prefersReducedMotion()
@@ -121,16 +122,16 @@ function PaidScreen() {
       const timer = setTimeout(() => withTransition(() => setPaidCount(count + 1)), delay)
       return () => clearTimeout(timer)
     }
-    const timer = setTimeout(() => setPhase(reduced ? 'pile' : 'collapsing'), SETTLE_DELAY)
+    const timer = setTimeout(() => setPhase(reduced ? 'pile' : 'awake'), WAKE_DELAY)
     return () => clearTimeout(timer)
   }, [bill, phase, count, initialCount, isAllPaid])
 
   useEffect(() => {
-    if (phase !== 'collapsing') return undefined
+    if (phase !== 'awake') return undefined
     const timer = setTimeout(() => {
-      setDotRect(fillRef.current?.getBoundingClientRect() ?? null)
+      setGaugeRect(gaugeRef.current?.getBoundingClientRect() ?? null)
       setPhase('pile')
-    }, COLLAPSE_DURATION)
+    }, AWAKE_DURATION)
     return () => clearTimeout(timer)
   }, [phase])
 
@@ -149,7 +150,7 @@ function PaidScreen() {
       >
         {data && (
           <>
-            {/* data-dim: o que apaga quando a barra vira o personagem (a barra cheia não) */}
+            {/* data-dim: o que apaga quando o personagem acorda (ele não) */}
             <div className={styles.content}>
               {/* depois do pagamento o header leva o menu no lugar da seta de voltar */}
               {/* no final o header volta, por cima dos personagens, com o menu */}
@@ -162,8 +163,11 @@ function PaidScreen() {
                 aria-label="Pagamento da conta"
                 inert={phase === 'pile'}
               >
-                <div
-                  className={styles.bar}
+                <CharacterGauge
+                  ref={gaugeRef}
+                  character={character}
+                  progress={progress}
+                  awake={phase !== 'paying'}
                   role="progressbar"
                   aria-label="Pago"
                   aria-valuemin={0}
@@ -171,10 +175,7 @@ function PaidScreen() {
                   aria-valuenow={Math.round(progress * 100)}
                   // os valores não aparecem na tela, mas leitores de tela continuam ouvindo
                   aria-valuetext={`${formatCurrency(paid)} pagos de ${formatCurrency(billTotal)}`}
-                >
-                  <span className={styles.track} data-dim />
-                  <span ref={fillRef} className={styles.fill} style={{ '--progress': progress }} />
-                </div>
+                />
               </section>
 
               <div className={styles.lists} data-dim inert={phase === 'pile'}>
@@ -205,7 +206,7 @@ function PaidScreen() {
               )}
             </div>
 
-            {phase === 'pile' && <CharacterPile hero={character} from={dotRect} />}
+            {phase === 'pile' && <CharacterPile hero={character} from={gaugeRect} />}
           </>
         )}
       </main>
