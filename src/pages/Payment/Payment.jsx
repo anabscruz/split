@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import helpIcon from '@/assets/icons/help.svg'
 import BillHeader from '@/components/ui/BillHeader'
 import BottomNav from '@/components/ui/BottomNav'
 import { getBill, getEventPeople } from '@/services/api'
@@ -10,12 +9,16 @@ import { getMyItems, getMyTotals } from '@/utils/myBill'
 import BillSection from './BillSection'
 import styles from './Payment.module.css'
 
+/** "você e Lucas", "você, Lucas e Ana" */
+function joinNames(names) {
+  return `${names.slice(0, -1).join(', ')} e ${names.at(-1)}`
+}
+
 /** Resumo da sua parte (consumo + taxas); "Pagar" leva ao Pix. */
 export default function Payment() {
   const navigate = useNavigate()
   const [bill, setBill] = useState(null)
   const [people, setPeople] = useState(null)
-  const [openHelpId, setOpenHelpId] = useState(null)
   const { selectedIds, sharesByItem, quantitiesByItem } = useSplitSelection(bill)
 
   useEffect(() => {
@@ -48,36 +51,25 @@ export default function Payment() {
         <main className={styles.content}>
           <BillSection title="Consumo" total={consumption}>
             {myItems.length === 0 && (
-              <div className={styles.row}>
+              <div className={`${styles.row} ${styles.itemRow}`}>
                 <dt>Nenhum item adicionado</dt>
                 <dd />
               </div>
             )}
             {myItems.map((item) => {
               const isShared = item.sharedWith.length > 0
-              const isHelpOpen = openHelpId === item.id
               return (
-                <div key={item.id} className={styles.row}>
-                  <dt className={styles.itemName}>
+                <div key={item.id} className={`${styles.row} ${styles.itemRow}`}>
+                  <dt>
                     {item.myQuantity > 1 && `${item.myQuantity}× `}
                     {item.name}
-                    {isShared && (
-                      <button
-                        type="button"
-                        className={styles.helpButton}
-                        onClick={() => setOpenHelpId(isHelpOpen ? null : item.id)}
-                        aria-expanded={isHelpOpen}
-                        aria-label={`Como o valor de ${item.name} foi dividido`}
-                      >
-                        <img src={helpIcon} alt="" width="13" height="13" />
-                      </button>
-                    )}
                   </dt>
                   <dd>{formatItemPrice(item, item.myShare)}</dd>
-                  {isShared && isHelpOpen && (
-                    <p className={styles.helpText} role="note">
-                      {formatCurrency(item.amount)} dividido entre você,{' '}
-                      {item.sharedWith.map(nameOf).join(' e ')}
+                  {/* texto de apoio sempre visível nos itens divididos */}
+                  {isShared && (
+                    <p className={styles.helpText}>
+                      {formatCurrency(item.amount)} dividido entre{' '}
+                      {joinNames(['você', ...item.sharedWith.map(nameOf)])}
                     </p>
                   )}
                 </div>
