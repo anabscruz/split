@@ -26,13 +26,36 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* embaixo, espaço para os dois botões fixos não cobrirem o conteúdo */
-  padding: 68px 24px 160px;
+  /* valor a 84px do header (Figma); embaixo, espaço para os dois botões fixos não cobrirem
+     o conteúdo */
+  padding: 84px 24px 160px;
+  font-family: var(--font-display);
 }
 
-/* selo "Aguardando pagamento" */
+/* valor a pagar (Figma: 32/55 Roman) */
+.amount {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+/* texto só para leitores de tela */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* selo "Aguardando pagamento", 18px abaixo do valor */
+
 .status {
   display: flex;
+  margin-top: 18px;
   align-items: center;
   height: 28px;
 }
@@ -45,8 +68,10 @@
   padding: 0 12px 0 10px;
   border-radius: 14px;
   background: #333230;
-  font-family: 'Inter Variable', sans-serif;
-  font-size: 12px;
+  /* Figma: 14/45 Light */
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
   line-height: 1;
 }
 
@@ -86,8 +111,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  margin-top: 40px;
+  gap: 24px;
+  margin-top: 65px;
 }
 
 .qr {
@@ -105,9 +130,11 @@
 }
 
 .expires {
-  font-family: 'Inter Variable', sans-serif;
-  font-size: 14px;
-  line-height: 20px;
+  /* Figma: 16/55 Roman */
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: normal;
 }
 
 /* botões fixos na base: o de copiar fica no lugar do botão principal das outras telas

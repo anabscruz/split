@@ -4,6 +4,7 @@ import BillHeader from '@/components/ui/BillHeader'
 import Button from '@/components/ui/Button'
 import { getBill, getPaymentStatus } from '@/services/api'
 import useSplitSelection from '@/state/useSplitSelection'
+import { formatCurrency } from '@/utils/formatCurrency'
 import { getMyItems, getMyTotals } from '@/utils/myBill'
 import { buildPixPayload } from '@/utils/pixPayload'
 import BouncingShape from './BouncingShape'
@@ -18,7 +19,7 @@ const COPIED_FEEDBACK = 2000 // ms
 // Confirmação: o selo vira "Pagamento confirmado", a tela some e segue para /pago.
 const LEAVE_DELAY = 900 // ms entre a confirmação e a troca de tela (ver .content no CSS)
 
-/** Pagamento com Pix: QR code, "copia e cola" e a confirmação animada. */
+/** Pagamento com Pix: o valor, o QR code, "copia e cola" e a confirmação animada. */
 export default function PixPayment() {
   const navigate = useNavigate()
   const [bill, setBill] = useState(null)
@@ -105,6 +106,11 @@ export default function PixPayment() {
         </div>
 
         <main className={styles.content} data-confirmed={isConfirmed} inert={isConfirmed}>
+          <h2 className={styles.amount}>
+            <span className={styles.srOnly}>Valor a pagar: </span>
+            {formatCurrency(total)}
+          </h2>
+
           <div className={styles.status} role="status">
             <p className={styles.chip} data-confirmed={isConfirmed}>
               <span className={styles.dot} aria-hidden="true" />
