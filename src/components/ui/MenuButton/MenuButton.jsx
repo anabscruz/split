@@ -5,6 +5,7 @@ import Button from '@/components/ui/Button'
 import closeIcon from '@/assets/icons/close-plain.svg'
 import menuIcon from '@/assets/icons/menu.svg'
 import menuShapesIcon from '@/assets/icons/menu-shapes.svg'
+import settingsIcon from '@/assets/icons/settings.svg'
 import { unreadNotifications } from '@/mocks/notifications'
 import styles from './MenuButton.module.css'
 import RecentGroups from './RecentGroups'
@@ -105,8 +106,13 @@ export default function MenuButton({ variant = 'hamburger' }) {
                 <img src={closeIcon} alt="" width="24" height="24" />
               </button>
               {/* configurações ainda não têm tela */}
-              <button type="button" className={styles.settings} onClick={close}>
-                configurações
+              <button
+                type="button"
+                className={styles.iconButton}
+                onClick={close}
+                aria-label="Configurações"
+              >
+                <img src={settingsIcon} alt="" width="24" height="24" />
               </button>
             </div>
 
