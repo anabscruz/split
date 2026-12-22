@@ -9,6 +9,14 @@ const { Engine, Composite, Bodies, Body, Mouse, MouseConstraint, Events } = Matt
 const HERO_SIZE = 201 // lado maior do personagem da jornada, o maior da pilha (Figma)
 const HERO_X = 0.25 // onde ele fica sem o progresso de onde cair (à esquerda, como no Figma)
 const HERO_PUSH = -2.2 // empurrão para a esquerda ao cair, para parar perto de onde o Figma o põe
+// a queda do personagem da jornada: mais elástico que os outros (quica ao chegar) e quase
+// sem resistência do ar
+const HERO_BODY = { restitution: 0.62, frictionAir: 0.004 }
+const BOUNCE_SPEED = 4 // velocidade mínima (px por passo) de uma batida que quica
+// quanto da velocidade de chegada volta para cima em cada quique (a pilha, macia e solta,
+// absorveria tudo: o quique é dado direto no personagem)
+const BOUNCES = [0.5, 0.26]
+const BOUNCE_GAP = 320 // ms mínimos entre um quique e outro (batidas seguidas contam uma vez)
 const SETTLE_STEPS = 360 // passos de simulação para os outros grupos já estarem parados
 const FADE_IN = 1200 // ms dos outros grupos aparecendo enquanto a tela apaga
 // Os outros grupos, por forma do personagem: tamanho (lado maior, em px), onde ficam
@@ -92,7 +100,7 @@ export default function CharacterPile({ hero, from }) {
     const characters = pileOf(hero)
     const bounds = container.getBoundingClientRect()
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const engine = Engine.create({ gravity: { y: 1 } })
+    const engine = Engine.create({ gravity: { y: 1.7 } }) // mais forte: a queda não flutua
     const placed = [] // { body, element, width, height }
     let frame = null
 
@@ -169,7 +177,36 @@ export default function CharacterPile({ hero, from }) {
       // sem animação: já mostra a pilha pronta
       for (let step = 0; step < SETTLE_STEPS; step++) Engine.update(engine, 1000 / 60)
     } else if (from) {
-      Body.setVelocity(placed.at(-1).body, { x: HERO_PUSH, y: 0 })
+      const hero = placed.at(-1)
+      Object.assign(hero.body, HERO_BODY)
+      Body.setVelocity(hero.body, { x: HERO_PUSH, y: 0 })
+
+      // a cada batida forte, ele volta para cima com parte da velocidade de chegada
+      let bounces = 0
+      let bounceSpeed = 0
+      let lastBounce = -Infinity
+      Events.on(engine, 'collisionStart', ({ pairs }) => {
+        const hit = pairs.some(({ bodyA, bodyB }) => bodyA === hero.body || bodyB === hero.body)
+        const now = engine.timing.timestamp
+        const { y } = hero.body.velocity
+        if (
+          !hit ||
+          bounces >= BOUNCES.length ||
+          y < BOUNCE_SPEED ||
+          now - lastBounce < BOUNCE_GAP
+        ) {
+          return
+        }
+        // a batida é avaliada antes da física resolver o choque; o quique sai no fim do passo
+        bounceSpeed = y * BOUNCES[bounces]
+        bounces += 1
+        lastBounce = now
+      })
+      Events.on(engine, 'afterUpdate', () => {
+        if (!bounceSpeed) return
+        Body.setVelocity(hero.body, { x: hero.body.velocity.x * 0.7, y: -bounceSpeed })
+        bounceSpeed = 0
+      })
     }
     render()
     frame = requestAnimationFrame(loop)
@@ -182,6 +219,7 @@ export default function CharacterPile({ hero, from }) {
       resizeObserver.disconnect()
       Mouse.clearSourceEvents(mouse)
       Events.off(mouseConstraint)
+      Events.off(engine)
       Composite.clear(engine.world, false)
       Engine.clear(engine)
       elements.forEach((element) => element && (element.hidden = true))
