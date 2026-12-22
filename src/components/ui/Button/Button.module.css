@@ -1,5 +1,6 @@
-/* Tipografia, forma e tamanho comuns a todos os botões (Neue Haas Grotesk 55 Roman):
-   48px de altura e texto de 16px em todas as etapas */
+/* Tipografia, forma e tamanho comuns a todos os botões: 48px de altura e texto de 16px em
+   todas as etapas. Neue Haas Grotesk 65 Medium: com 16px e letras espaçadas, a Roman do
+   header (20px) parecia fina no botão */
 .button {
   display: inline-flex;
   align-items: center;
@@ -11,7 +12,7 @@
   border-radius: 50px;
   font-family: var(--font-display);
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: normal;
   letter-spacing: 0.64px;
   white-space: nowrap;
