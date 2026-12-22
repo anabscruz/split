@@ -34,12 +34,23 @@
 }
 
 /* ---------- Header sobre a foto ---------- */
+/* degradê do Figma, mais alto e mais escuro que o padrão, para o título não sumir no papel
+   branco da nota */
 .header {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   z-index: 2;
+  height: 135px;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.8) 1.6%, rgb(0 0 0 / 0) 86.6%);
+  pointer-events: none;
+}
+
+/* o degradê é o do wrapper; o do header padrão escureceria além do Figma */
+.header > header[data-variant] {
+  background: none;
+  pointer-events: auto;
 }
 
 /* ---------- Botão de captura ---------- */
