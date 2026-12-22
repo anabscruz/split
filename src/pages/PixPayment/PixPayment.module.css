@@ -62,6 +62,21 @@
     box-shadow 0.3s ease;
 }
 
+/* aguardando: o anel em volta da bolinha pulsa, como um sinal de "ainda esperando" */
+.chip:not([data-confirmed='true']) .dot {
+  animation: dot-pulse 1.6s ease-out infinite;
+}
+
+@keyframes dot-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 228 92 / 0.6);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px rgb(255 228 92 / 0);
+  }
+}
+
 .chip[data-confirmed='true'] .dot {
   background: #7dff9b;
   box-shadow: 0 0 0 3px rgb(125 255 155 / 0.3);
@@ -128,5 +143,9 @@
   .actions[data-confirmed='true'] {
     animation: none;
     opacity: 0.1;
+  }
+
+  .chip .dot {
+    animation: none !important;
   }
 }
